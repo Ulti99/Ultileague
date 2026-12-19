@@ -1048,19 +1048,19 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-navy mb-1">Cantidad de Grupos</label>
-                <input type="number" id="cfgCustomGroupsCount" min="0" max="16" oninput="onCustomBracketRuleChange()" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold" />
+                <input type="number" id="cfgCustomGroupsCount" min="0" max="16" oninput="onCustomBracketRuleChange('groups')" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-navy mb-1">Clasifican por Grupo</label>
-                <input type="number" id="cfgCustomQualifiers" min="0" max="8" oninput="onCustomBracketRuleChange()" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold" />
+                <input type="number" id="cfgCustomQualifiers" min="0" max="8" oninput="onCustomBracketRuleChange('qualifiers')" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-navy mb-1">Cruces de Cuartos / Eliminación</label>
-                <input type="text" id="cfgCustomCrossings" oninput="onCustomBracketRuleChange()" placeholder="Ej: 1A vs 4B, 1B vs 4A, 2A vs 3B, 2B vs 3A" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-semibold" />
+                <input type="text" id="cfgCustomCrossings" oninput="onCustomBracketRuleChange('crossings')" placeholder="Ej: 1A vs 4B, 1B vs 4A, 2A vs 3B, 2B vs 3A" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-semibold" />
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-navy mb-1">Fases Post-Grupos</label>
-                <select id="cfgCustomPostGroup" onchange="onCustomBracketRuleChange()" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold">
+                <select id="cfgCustomPostGroup" onchange="onCustomBracketRuleChange('phases')" class="w-full rounded-xl border border-steel/50 bg-white px-3 py-2 text-xs font-bold">
                   <option value="Cuartos + Semifinales + 3er Lugar + Final">Cuartos + Semifinales + 3er Lugar + Final</option>
                   <option value="Semifinales + 3er Lugar + Final">Semifinales + 3er Lugar + Final</option>
                   <option value="Semifinales + Final">Semifinales + Final</option>
@@ -1072,21 +1072,30 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-steel/25">
               <div>
                 <label class="block font-bold text-navy mb-1">Formato Cuartos / Playoff</label>
-                <input type="text" id="cfgQuarterFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Partido único según cruces configurados" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="cfgQuarterFormat" oninput="onCustomBracketRuleChange('meta')" placeholder="Ej: Partido único según cruces configurados" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">Armado Semifinales</label>
-                <input type="text" id="cfgSemiFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Ganador Cuartos 1 vs Ganador Cuartos 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="cfgSemiFormat" oninput="onCustomBracketRuleChange('meta')" placeholder="Ej: Ganador Cuartos 1 vs Ganador Cuartos 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block font-bold text-navy mb-1">3er Lugar y Final</label>
-                <input type="text" id="cfgFinalFormat" oninput="onCustomBracketRuleChange()" placeholder="Ej: Perdedor Semi 1 vs Perdedor Semi 2; Ganador Semi 1 vs Ganador Semi 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
+                <input type="text" id="cfgFinalFormat" oninput="onCustomBracketRuleChange('meta')" placeholder="Ej: Perdedor Semi 1 vs Perdedor Semi 2; Ganador Semi 1 vs Ganador Semi 2" class="w-full rounded-lg border border-steel/40 bg-white px-2.5 py-1.5" />
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <p id="knockoutBuilderHint" class="text-[11px] font-bold text-crimson"></p>
-              <p class="text-[11px] font-extrabold uppercase text-navy">Llaves Proyectadas (Arrastra partidos dentro de cada llave para reordenar):</p>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="knockoutBuilderHint" class="text-[11px] font-bold text-crimson"></p>
+                <button type="button" id="btnResetBracketCrossings" onclick="resetBracketCrossings()"
+                  class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-white hover:bg-cream text-navy border border-steel/40 shrink-0">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Restablecer cruces
+                </button>
+              </div>
+              <p class="text-[11px] font-extrabold uppercase text-navy">
+                Llaves Proyectadas (arrastra o toca dos casilleros para definir quién juega con quién):
+              </p>
+              <div id="bracketSeedPalette" class="hidden p-2.5 rounded-xl bg-white/80 border border-steel/30 space-y-2 text-[11px]"></div>
               <div id="adminProjectedBracketsPreview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
             </div>
           </div>
@@ -1573,13 +1582,68 @@
       queueConfigAutoSave(false);
     }
 
-    function buildDefaultBracketColumns(groupsCount, qualifiers) {
+    function shouldIncludeQuarters(groupsCount, qualifiers, postGroupPhases = '') {
+      const phases = String(postGroupPhases || '').toLowerCase();
+      if (phases.includes('cuarto')) return true;
+      return (Number(groupsCount) || 0) * (Number(qualifiers) || 0) >= 8;
+    }
+
+    function parseMatchupItem(itemText) {
+      const parts = String(itemText || '').split(/\s+vs\s+/i);
+      return {
+        a: (parts[0] || 'Por definir').trim(),
+        b: (parts[1] || 'Por definir').trim()
+      };
+    }
+
+    function formatMatchupItem(a, b) {
+      return `${String(a || 'Por definir').trim()} vs ${String(b || 'Por definir').trim()}`;
+    }
+
+    function buildDefaultQuarterItems(groupsCount, qualifiers) {
+      const g = Math.max(0, Number(groupsCount) || 0);
+      const q = Math.max(0, Number(qualifiers) || 0);
+      if (g === 2 && q >= 4) {
+        return ['1A vs 4B', '1B vs 4A', '2A vs 3B', '2B vs 3A'];
+      }
+      if (g === 4 && q >= 2) {
+        return ['1A vs 2B', '1C vs 2D', '1B vs 2A', '1D vs 2C'];
+      }
+      if (g === 1 && q >= 8) {
+        return ['1A vs 8A', '4A vs 5A', '2A vs 7A', '3A vs 6A'];
+      }
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].slice(0, Math.min(8, Math.max(1, g)));
+      const tokens = [];
+      for (let pos = 1; pos <= q; pos++) {
+        for (const l of letters) {
+          tokens.push(`${pos}${l}`);
+          if (tokens.length >= 8) break;
+        }
+        if (tokens.length >= 8) break;
+      }
+      let extraIdx = 1;
+      while (tokens.length < 8) {
+        tokens.push(g === 3 && tokens.length >= 6 ? `Mejor 3º` : `Por definir ${extraIdx++}`);
+      }
+      return [
+        formatMatchupItem(tokens[0], tokens[7]),
+        formatMatchupItem(tokens[3], tokens[4]),
+        formatMatchupItem(tokens[1], tokens[6]),
+        formatMatchupItem(tokens[2], tokens[5])
+      ];
+    }
+
+    function buildDefaultBracketColumns(groupsCount, qualifiers, postGroupPhases = '') {
       const cols = [];
-      if (groupsCount >= 2 && qualifiers >= 4) {
+      const phases = String(postGroupPhases || '').trim().toLowerCase();
+      const includeQuarters = shouldIncludeQuarters(groupsCount, qualifiers, postGroupPhases);
+      const includeThird = !phases || phases.includes('3er') || phases.includes('tercer');
+
+      if (includeQuarters) {
         cols.push({
           key: 'cuartos',
           title: 'Cuartos de Final',
-          items: ['1A vs 4B', '1B vs 4A', '2A vs 3B', '2B vs 3A']
+          items: buildDefaultQuarterItems(groupsCount, qualifiers)
         });
         cols.push({
           key: 'semis',
@@ -1589,18 +1653,42 @@
             'Ganador Cuartos 3 vs Ganador Cuartos 4'
           ]
         });
-      } else {
+        if (includeThird) {
+          cols.push({
+            key: 'tercero',
+            title: '3er Lugar',
+            items: ['Perdedor Semi 1 vs Perdedor Semi 2']
+          });
+        }
         cols.push({
-          key: 'semis',
-          title: 'Semifinales',
-          items: ['1A vs 2B', '1B vs 2A']
+          key: 'final',
+          title: 'Final',
+          items: ['Ganador Semi 1 vs Ganador Semi 2']
+        });
+        return cols;
+      }
+
+      if (phases === 'solo final') {
+        cols.push({
+          key: 'final',
+          title: 'Final',
+          items: ['1A vs 1B']
+        });
+        return cols;
+      }
+
+      cols.push({
+        key: 'semis',
+        title: 'Semifinales',
+        items: ['1A vs 2B', '1B vs 2A']
+      });
+      if (includeThird && phases !== 'semifinales + final') {
+        cols.push({
+          key: 'tercero',
+          title: '3er Lugar',
+          items: ['Perdedor Semi 1 vs Perdedor Semi 2']
         });
       }
-      cols.push({
-        key: 'tercero',
-        title: '3er Lugar',
-        items: ['Perdedor Semi 1 vs Perdedor Semi 2']
-      });
       cols.push({
         key: 'final',
         title: 'Final',
@@ -1648,7 +1736,7 @@
         final_format: parsedCustomRules.final_format ?? c.final_format ?? '',
         bracket_columns: Array.isArray(parsedCustomRules.bracket_columns)
           ? parsedCustomRules.bracket_columns
-          : buildDefaultBracketColumns(groupsCount, qualifiersPerGroup)
+          : buildDefaultBracketColumns(groupsCount, qualifiersPerGroup, parsedCustomRules.post_group_phases ?? c.post_group_phases ?? '')
       };
 
       return {
@@ -1743,6 +1831,10 @@
     let hasCompletedInitialSync = false;
     let isEditingAdminForm = false;
     let draggedBracketInfo = null;
+    let draggedBracketSlot = null;
+    let draggedBracketToken = null;
+    let selectedBracketSlot = null;
+    let selectedBracketToken = null;
     let draggedMatchId = null;
     let draggedTeamName = null;
     let activeSidePicker = { side: null, type: null };
@@ -3073,55 +3165,141 @@
       }
     }
 
+    function findBracketMatch(matches, colKey, itemText, idx) {
+      const { a: sideA, b: sideB } = parseMatchupItem(itemText);
+      const expectedRounds = [];
+      if (colKey === 'cuartos') {
+        expectedRounds.push(`cuartos de final ${idx + 1}`, `cuartos ${idx + 1}`);
+      } else if (colKey === 'semis') {
+        expectedRounds.push(`semifinal ${idx + 1}`);
+      } else if (colKey === 'tercero') {
+        expectedRounds.push('3er lugar', 'tercer lugar');
+      } else if (colKey === 'final') {
+        expectedRounds.push('final');
+      }
+      if (expectedRounds.length) {
+        const byRound = matches.find(m => expectedRounds.includes(String(m.ronda || '').trim().toLowerCase()));
+        if (byRound) return byRound;
+      }
+      return matches.find(m =>
+        String(m.equipo_a || '').trim() === sideA && String(m.equipo_b || '').trim() === sideB
+      ) || null;
+    }
+
+    function renderBracketSideContentHtml(token, groupRankingsMap, showBadge = true) {
+      const info = resolveProjectedSeedPreview(token, groupRankingsMap);
+      if (info.isRealTeam) {
+        return `<span class="inline-flex items-center gap-1 min-w-0">${showBadge ? renderTeamBadgeHtml(info.label, null, 'w-3.5 h-3.5') : ''}<span class="truncate font-bold text-navy">${escapeHtml(info.label)}</span></span>`;
+      }
+      if (info.isSeed && info.resolvedTeam) {
+        return `<span class="truncate"><span class="font-extrabold text-navy">${escapeHtml(info.label)}</span> <span class="text-[9px] font-semibold text-navy/55">· ${escapeHtml(info.resolvedTeam)}</span></span>`;
+      }
+      return `<span class="truncate font-bold text-navy">${escapeHtml(info.label)}</span>`;
+    }
+
     function renderBracketsColumnsHtml() {
       const cfg = getActiveConfig();
       const cr = cfg.custom_rules || {};
-      const colsData = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
+      const colsData = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2, cr.post_group_phases || '');
       const matches = getTournamentMatches();
+      const adminCanEdit = isAdminSession();
+      const groupRankingsMap = getProjectedGroupRankingsMap();
+      const hasEditableCol = colsData.some(c => isEditableSlotColumn(c, colsData));
 
-      return colsData.map(col => `
-        <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2">
+      const helperBar = adminCanEdit && hasEditableCol
+        ? `<div class="col-span-full px-2.5 py-1.5 rounded-lg bg-cream/85 border border-steel/40 text-[10px] font-bold text-navy flex items-center justify-between gap-2 flex-wrap">
+             <span><i class="fa-solid fa-hand-pointer text-crimson mr-1"></i> Modo Admin: arrastra o toca dos equipos/posiciones para acomodar los cruces.</span>
+             <button type="button" onclick="resetBracketCrossings()" class="text-[10px] font-extrabold text-crimson hover:underline">Restablecer</button>
+           </div>`
+        : '';
+
+      return helperBar + colsData.map((col, colIdx) => {
+        const editable = adminCanEdit && isEditableSlotColumn(col, colsData);
+        return `
+        <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/40 space-y-2 min-w-0">
           <p class="text-[11px] font-extrabold uppercase text-navy border-b border-steel/25 pb-1">${escapeHtml(col.title)}</p>
           ${(col.items || []).map((itemText, idx) => {
-            const parts = String(itemText || '').split(/\s+vs\s+/i);
-            const sideA = (parts[0] || '').trim();
-            const sideB = (parts[1] || '').trim();
-            let foundMatch = matches.find(m =>
-              String(m.equipo_a || '').trim() === sideA && String(m.equipo_b || '').trim() === sideB
-            );
-            if (!foundMatch) {
-              let expectedRound = '';
-              if (col.key === 'cuartos') expectedRound = `Cuartos de Final ${idx + 1}`;
-              else if (col.key === 'semis') expectedRound = `Semifinal ${idx + 1}`;
-              else if (col.key === 'tercero') expectedRound = '3er Lugar';
-              else if (col.key === 'final') expectedRound = 'Final';
-              if (expectedRound) {
-                foundMatch = matches.find(m =>
-                  String(m.ronda || '').trim().toLowerCase() === expectedRound.toLowerCase()
-                );
-              }
-            }
-            const displayLabel = foundMatch
-              ? `${escapeHtml(foundMatch.equipo_a)} vs ${escapeHtml(foundMatch.equipo_b)}`
-              : escapeHtml(itemText);
-            const scoreBadge = foundMatch && String(foundMatch.estado || '').toUpperCase() !== 'PENDIENTE'
-              ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-navy text-cream text-[10px] font-mono shrink-0">${Number(foundMatch.goles_a) || 0}-${Number(foundMatch.goles_b) || 0}</span>`
+            const foundMatch = findBracketMatch(matches, col.key, itemText, idx);
+            const isLockedMatch = Boolean(foundMatch && String(foundMatch.estado || '').toUpperCase() !== 'PENDIENTE');
+            const parsed = parseMatchupItem(itemText);
+            const sideA = foundMatch && isLockedMatch ? foundMatch.equipo_a : parsed.a;
+            const sideB = foundMatch && isLockedMatch ? foundMatch.equipo_b : parsed.b;
+            const scoreBadge = isLockedMatch
+              ? `<span class="px-1.5 py-0.5 rounded bg-navy text-cream text-[10px] font-mono shrink-0">${Number(foundMatch.goles_a) || 0}-${Number(foundMatch.goles_b) || 0}</span>`
               : '';
             const scheduleLine = foundMatch
-              ? `<div class="text-[10px] font-semibold text-crimson mt-0.5">${escapeHtml(getMatchTimeRangeLabel(foundMatch, cfg))} • ${escapeHtml(foundMatch.cancha || 'Cancha 1')}</div>`
+              ? `<div class="text-[10px] font-semibold text-crimson mt-1 truncate">${escapeHtml(getMatchTimeRangeLabel(foundMatch, cfg))} • ${escapeHtml(foundMatch.cancha || 'Cancha 1')}</div>`
               : '';
+            const feedHint = col.key === 'semis' ? buildQuarterFeedHint(itemText, colsData) : '';
+            const feedHtml = feedHint
+              ? `<div class="text-[9px] font-semibold text-navy/60 mt-1 break-words">${escapeHtml(feedHint)}</div>`
+              : '';
+
+            if (editable && !isLockedMatch) {
+              const isSelectedA = Boolean(selectedBracketSlot && selectedBracketSlot.colIdx === colIdx && selectedBracketSlot.itemIdx === idx && selectedBracketSlot.side === 'a');
+              const isSelectedB = Boolean(selectedBracketSlot && selectedBracketSlot.colIdx === colIdx && selectedBracketSlot.itemIdx === idx && selectedBracketSlot.side === 'b');
+              const semiArrow = col.key === 'cuartos' ? ` → Semi ${idx < 2 ? 1 : 2}` : '';
+              const slotClass = (sel) => `w-full px-2 py-1 rounded-md border text-[10px] text-left flex items-center gap-1 cursor-grab active:cursor-grabbing transition min-w-0 ${sel ? 'ring-2 ring-crimson bg-rose-50 border-crimson' : 'bg-cream/60 border-steel/35 hover:border-crimson/60 hover:bg-cream'}`;
+              const matchTag = col.key === 'cuartos' ? `Cuartos ${idx + 1}` : `Semi ${idx + 1}`;
+              return `
+                <div class="p-2 rounded-lg bg-white border border-steel/30 text-[11px] space-y-1.5 min-w-0">
+                  <div class="flex items-center justify-between gap-1 text-[9px] font-extrabold text-navy/60 uppercase">
+                    <span class="truncate">${escapeHtml(matchTag + semiArrow)}</span>
+                    <button type="button" onclick="swapMatchupSides(${colIdx}, ${idx})" title="Invertir localía" class="px-1 py-0.5 rounded bg-cream hover:bg-steel/25 text-navy shrink-0">⇄</button>
+                  </div>
+                  <div class="space-y-1">
+                    <div draggable="true"
+                      ondragstart="handleBracketSlotDragStart(event, ${colIdx}, ${idx}, 'a')"
+                      ondragover="handleBracketSlotDragOver(event)"
+                      ondragleave="this.classList.remove('drag-over')"
+                      ondrop="handleBracketSlotDrop(event, ${colIdx}, ${idx}, 'a')"
+                      onclick="handleBracketSlotClick(${colIdx}, ${idx}, 'a')"
+                      class="${slotClass(isSelectedA)}">
+                      ${renderBracketSideContentHtml(sideA, groupRankingsMap)}
+                    </div>
+                    <div class="text-center text-[9px] font-bold text-navy/45 leading-none">vs</div>
+                    <div draggable="true"
+                      ondragstart="handleBracketSlotDragStart(event, ${colIdx}, ${idx}, 'b')"
+                      ondragover="handleBracketSlotDragOver(event)"
+                      ondragleave="this.classList.remove('drag-over')"
+                      ondrop="handleBracketSlotDrop(event, ${colIdx}, ${idx}, 'b')"
+                      onclick="handleBracketSlotClick(${colIdx}, ${idx}, 'b')"
+                      class="${slotClass(isSelectedB)}">
+                      ${renderBracketSideContentHtml(sideB, groupRankingsMap)}
+                    </div>
+                  </div>
+                  ${scheduleLine}
+                </div>
+              `;
+            }
+
+            const dispA = foundMatch ? foundMatch.equipo_a : parsed.a;
+            const dispB = foundMatch ? foundMatch.equipo_b : parsed.b;
+            const infoA = resolveProjectedSeedPreview(dispA, groupRankingsMap);
+            const infoB = resolveProjectedSeedPreview(dispB, groupRankingsMap);
+            const readonlyLabel = (info) => info.isRealTeam
+              ? `<span class="inline-flex items-center gap-1 min-w-0">${renderTeamBadgeHtml(info.label, null, 'w-3.5 h-3.5')}<span class="truncate">${escapeHtml(info.label)}</span></span>`
+              : (info.isSeed && info.resolvedTeam
+                ? `<span class="truncate">${escapeHtml(info.label)} <span class="text-[9px] font-semibold text-navy/55">· ${escapeHtml(info.resolvedTeam)}</span></span>`
+                : `<span class="truncate">${escapeHtml(info.label)}</span>`);
             return `
-              <div class="p-2 rounded-lg bg-white border border-steel/30 text-[11px] font-bold text-navy">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="truncate">${displayLabel}</span>
+              <div class="p-2 rounded-lg bg-white border border-steel/30 text-[11px] font-bold text-navy min-w-0">
+                <div class="flex items-center justify-between gap-1.5 min-w-0">
+                  <div class="flex flex-col gap-0.5 min-w-0 flex-1">
+                    ${readonlyLabel(infoA)}
+                    <span class="text-[9px] text-navy/45 leading-none">vs</span>
+                    ${readonlyLabel(infoB)}
+                  </div>
                   ${scoreBadge}
                 </div>
+                ${feedHtml}
                 ${scheduleLine}
               </div>
             `;
           }).join('')}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderTeamHistory() {
@@ -5053,49 +5231,325 @@
       showToast(`Guardado: Equipo "${teamName}" precargado.`);
     }
 
+    function cloneBracketColumns(cols) {
+      return (cols || []).map(col => ({
+        ...col,
+        items: Array.isArray(col.items) ? [...col.items] : []
+      }));
+    }
+
+    function getProjectedGroupRankingsMap() {
+      const allStandings = computeStandings();
+      const rankCtx = allStandings.rankContext;
+      const groupsMap = new Map();
+      allStandings.forEach(row => {
+        const g = String(row.grupo || 'A').trim().toUpperCase();
+        if (!groupsMap.has(g)) groupsMap.set(g, []);
+        groupsMap.get(g).push(row);
+      });
+      if (rankCtx) {
+        groupsMap.forEach((rows, g) => groupsMap.set(g, rankStandingsRows(rows, rankCtx)));
+      }
+      return groupsMap;
+    }
+
+    function resolveProjectedSeedPreview(token, groupRankingsMap) {
+      const clean = String(token || '').trim();
+      const teamNames = new Set(getTournamentTeams().map(t => String(t.nombre_equipo || '').trim().toLowerCase()));
+      const isRealTeam = Boolean(clean && teamNames.has(clean.toLowerCase()));
+      const seedMatch = clean.match(/^(\d+)(?:º|°)?\s*([A-Za-z])$/) || clean.match(/^(\d+)([A-Za-z])$/);
+      if (seedMatch) {
+        const pos = Number(seedMatch[1]) - 1;
+        const grp = seedMatch[2].toUpperCase();
+        const list = groupRankingsMap ? (groupRankingsMap.get(grp) || []) : [];
+        const resolvedTeam = (list[pos] && list[pos].name) || '';
+        return { label: clean, resolvedTeam, isSeed: true, isRealTeam: false };
+      }
+      return { label: clean || 'Por definir', resolvedTeam: '', isSeed: false, isRealTeam };
+    }
+
+    function isEditableSlotColumn(col, cols) {
+      if (!col) return false;
+      if (col.key === 'cuartos') return true;
+      if (col.key === 'semis') return !cols.some(c => c.key === 'cuartos');
+      return false;
+    }
+
+    function buildQuarterFeedHint(semiItemText, cols) {
+      const cuartosCol = (cols || []).find(c => c.key === 'cuartos');
+      if (!cuartosCol || !Array.isArray(cuartosCol.items) || !cuartosCol.items.length) return '';
+      const refs = Array.from(String(semiItemText || '').matchAll(/cuartos\s+(\d+)/ig));
+      if (!refs.length) return '';
+      const parts = refs.map(m => {
+        const qIdx = Number(m[1]) - 1;
+        const qItem = cuartosCol.items[qIdx];
+        return qItem ? `C${qIdx + 1} (${qItem})` : `C${qIdx + 1}`;
+      });
+      return parts.join(' × ');
+    }
+
     function getDraftBracketColumnsFromForm() {
       const c = getActiveConfig();
       const existingCr = c.custom_rules || {};
       const groupsEl = document.getElementById('cfgCustomGroupsCount');
       const qualEl = document.getElementById('cfgCustomQualifiers');
+      const postGroupEl = document.getElementById('cfgCustomPostGroup');
       const groupsCount = Math.max(0, Number(groupsEl ? groupsEl.value : existingCr.groups_count) || 0);
       const qual = Math.max(0, Number(qualEl ? qualEl.value : existingCr.qualifiers_per_group) || 0);
+      const postGroupVal = postGroupEl ? postGroupEl.value : (existingCr.post_group_phases || 'Semifinales + 3er Lugar + Final');
+      const expected = buildDefaultBracketColumns(groupsCount, qual, postGroupVal);
 
       if (Array.isArray(existingCr.bracket_columns) && existingCr.bracket_columns.length) {
-        const hasQuarters = existingCr.bracket_columns.some(col => col.key === 'cuartos');
-        const shouldHaveQuarters = groupsCount >= 2 && qual >= 4;
-        if (hasQuarters === shouldHaveQuarters) {
-          return existingCr.bracket_columns;
+        const existingKeys = existingCr.bracket_columns.map(col => col.key).join('|');
+        const expectedKeys = expected.map(col => col.key).join('|');
+        if (existingKeys === expectedKeys) {
+          return cloneBracketColumns(existingCr.bracket_columns);
         }
       }
-      return buildDefaultBracketColumns(groupsCount, qual);
+      return expected;
     }
 
-    function onCustomBracketRuleChange() {
-      isEditingAdminForm = true;
-      const c = getActiveConfig();
-      const groupsCount = Math.max(0, Number(document.getElementById('cfgCustomGroupsCount').value) || 0);
-      const qual = Math.max(0, Number(document.getElementById('cfgCustomQualifiers').value) || 0);
-      const customCrossings = document.getElementById('cfgCustomCrossings').value.trim();
-      const cols = buildDefaultBracketColumns(groupsCount, qual);
-      if (customCrossings && cols[0] && cols[0].key === 'cuartos') {
-        cols[0].items = customCrossings.split(',').map(s => s.trim()).filter(Boolean);
+    function syncPendingKnockoutMatchesFromBracket(cols) {
+      const cfg = getActiveConfig();
+      if (!cfg.id_torneo || !Array.isArray(cols)) return;
+      const targetCol = cols.find(c => c.key === 'cuartos') || cols.find(c => c.key === 'semis');
+      if (!targetCol || !Array.isArray(targetCol.items)) return;
+
+      const isQuarters = targetCol.key === 'cuartos';
+      const roundRe = isQuarters ? /^cuartos(?:\s+de\s+final)?\s*(\d+)$/i : /^semifinal\s*(\d+)$/i;
+      const groupsFinished = areAllGroupMatchesFinished();
+      const groupRankingsMap = groupsFinished ? getProjectedGroupRankingsMap() : null;
+      const updatedMatches = [];
+
+      getTournamentMatches().forEach(m => {
+        if (String(m.estado || '').toUpperCase() !== 'PENDIENTE') return;
+        const matchRound = String(m.ronda || '').trim().match(roundRe);
+        if (!matchRound) return;
+        const idx = Number(matchRound[1]) - 1;
+        const itemText = targetCol.items[idx];
+        if (!itemText) return;
+        const parsed = parseMatchupItem(itemText);
+        const nextA = groupsFinished ? resolveSeedTokenToTeam(parsed.a, groupRankingsMap, {}) : parsed.a;
+        const nextB = groupsFinished ? resolveSeedTokenToTeam(parsed.b, groupRankingsMap, {}) : parsed.b;
+        if (String(m.equipo_a || '').trim() !== nextA || String(m.equipo_b || '').trim() !== nextB) {
+          m.equipo_a = nextA;
+          m.equipo_b = nextB;
+          m.localUpdatedAt = Date.now();
+          matchDirtyUntil.set(String(m.id_partido), Date.now() + 15000);
+          updatedMatches.push(m);
+        }
+      });
+
+      if (state.apiUrl && updatedMatches.length) {
+        activeWriteCount += 1;
+        setSyncStatus('saving');
+        Promise.all(
+          updatedMatches
+            .filter(m => m.id_partido)
+            .map(m => postToSheet({
+              action: 'updateRow',
+              sheet: 'Partidos',
+              idColumn: 'id_partido',
+              idValue: m.id_partido,
+              data: { equipo_a: m.equipo_a, equipo_b: m.equipo_b }
+            }).catch(() => null))
+        ).then(() => {
+          if (activeWriteCount <= 1 && pendingMatchSaves.size === 0 && !configSaveTimer && !captainTeamSaveTimer) {
+            setSyncStatus('synced');
+          }
+        }).finally(() => {
+          activeWriteCount = Math.max(0, activeWriteCount - 1);
+        });
       }
+    }
+
+    function commitBracketColumnsUpdate(cols, toastMsg = '') {
+      const c = getActiveConfig();
+      const nextCols = cloneBracketColumns(cols);
+      const cuartosCol = nextCols.find(col => col.key === 'cuartos');
+      const nextCrossings = cuartosCol ? cuartosCol.items.join(', ') : (c.custom_rules?.crossings || '');
 
       c.custom_rules = {
         ...(c.custom_rules || {}),
+        crossings: nextCrossings,
+        bracket_columns: nextCols
+      };
+      c.custom_rules_json = JSON.stringify(c.custom_rules);
+
+      const crossingsEl = document.getElementById('cfgCustomCrossings');
+      if (crossingsEl && cuartosCol) {
+        crossingsEl.value = nextCrossings;
+      }
+
+      selectedBracketSlot = null;
+      selectedBracketToken = null;
+      syncPendingKnockoutMatchesFromBracket(nextCols);
+      saveState();
+      refreshBracketPreviewLive();
+      renderPublicMatches();
+      renderScorerView();
+      renderAdminMatchDates();
+      queueConfigAutoSave(false);
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function assignOrSwapTokenInBracketSlot(targetColIdx, targetItemIdx, targetSide, rawToken) {
+      if (!isAdminSession()) return;
+      const token = String(rawToken || '').trim();
+      if (!token) return;
+      const cols = getDraftBracketColumnsFromForm();
+      const col = cols[targetColIdx];
+      if (!col || !isEditableSlotColumn(col, cols) || !col.items || !col.items[targetItemIdx]) return;
+
+      const targetParsed = parseMatchupItem(col.items[targetItemIdx]);
+      const oldToken = targetSide === 'a' ? targetParsed.a : targetParsed.b;
+      if (oldToken.toLowerCase() === token.toLowerCase()) {
+        selectedBracketSlot = null;
+        selectedBracketToken = null;
+        refreshBracketPreviewLive();
+        renderPublicMatches();
+        return;
+      }
+
+      let foundAt = null;
+      col.items.forEach((txt, i) => {
+        const p = parseMatchupItem(txt);
+        if (i === targetItemIdx && targetSide === 'a') {
+          if (p.b.toLowerCase() === token.toLowerCase()) foundAt = { itemIdx: i, side: 'b' };
+        } else if (i === targetItemIdx && targetSide === 'b') {
+          if (p.a.toLowerCase() === token.toLowerCase()) foundAt = { itemIdx: i, side: 'a' };
+        } else {
+          if (p.a.toLowerCase() === token.toLowerCase()) foundAt = { itemIdx: i, side: 'a' };
+          else if (p.b.toLowerCase() === token.toLowerCase()) foundAt = { itemIdx: i, side: 'b' };
+        }
+      });
+
+      if (foundAt) {
+        if (foundAt.itemIdx === targetItemIdx) {
+          col.items[targetItemIdx] = formatMatchupItem(targetParsed.b, targetParsed.a);
+        } else {
+          const otherParsed = parseMatchupItem(col.items[foundAt.itemIdx]);
+          if (targetSide === 'a') targetParsed.a = token;
+          else targetParsed.b = token;
+          if (foundAt.side === 'a') otherParsed.a = oldToken;
+          else otherParsed.b = oldToken;
+          col.items[targetItemIdx] = formatMatchupItem(targetParsed.a, targetParsed.b);
+          col.items[foundAt.itemIdx] = formatMatchupItem(otherParsed.a, otherParsed.b);
+        }
+        commitBracketColumnsUpdate(cols, `Actualizado: ${token} ↔ ${oldToken}.`);
+      } else {
+        if (targetSide === 'a') targetParsed.a = token;
+        else targetParsed.b = token;
+        col.items[targetItemIdx] = formatMatchupItem(targetParsed.a, targetParsed.b);
+        commitBracketColumnsUpdate(cols, `Actualizado: ${token} asignado en ${col.title}.`);
+      }
+    }
+
+    function swapBracketSlots(colIdx, fromItemIdx, fromSide, toItemIdx, toSide) {
+      if (!isAdminSession()) return;
+      if (fromItemIdx === toItemIdx && fromSide === toSide) return;
+      const cols = getDraftBracketColumnsFromForm();
+      const col = cols[colIdx];
+      if (!col || !isEditableSlotColumn(col, cols) || !col.items) return;
+      if (!col.items[fromItemIdx] || !col.items[toItemIdx]) return;
+
+      const p1 = parseMatchupItem(col.items[fromItemIdx]);
+      if (fromItemIdx === toItemIdx) {
+        col.items[fromItemIdx] = formatMatchupItem(p1.b, p1.a);
+        commitBracketColumnsUpdate(cols, `Actualizado: Cruce invertido (${col.items[fromItemIdx]}).`);
+        return;
+      }
+
+      const p2 = parseMatchupItem(col.items[toItemIdx]);
+      const t1 = fromSide === 'a' ? p1.a : p1.b;
+      const t2 = toSide === 'a' ? p2.a : p2.b;
+      if (fromSide === 'a') p1.a = t2; else p1.b = t2;
+      if (toSide === 'a') p2.a = t1; else p2.b = t1;
+      col.items[fromItemIdx] = formatMatchupItem(p1.a, p1.b);
+      col.items[toItemIdx] = formatMatchupItem(p2.a, p2.b);
+      commitBracketColumnsUpdate(cols, `Actualizado: ${t1} ↔ ${t2}.`);
+    }
+
+    function swapMatchupSides(colIdx, itemIdx) {
+      if (!isAdminSession()) return;
+      swapBracketSlots(colIdx, itemIdx, 'a', itemIdx, 'b');
+    }
+
+    function resetBracketCrossings() {
+      if (!isAdminSession()) return;
+      const c = getActiveConfig();
+      const groupsEl = document.getElementById('cfgCustomGroupsCount');
+      const qualEl = document.getElementById('cfgCustomQualifiers');
+      const postGroupEl = document.getElementById('cfgCustomPostGroup');
+      const groupsCount = Math.max(0, Number(groupsEl ? groupsEl.value : c.custom_rules?.groups_count) || 0);
+      const qual = Math.max(0, Number(qualEl ? qualEl.value : c.custom_rules?.qualifiers_per_group) || 0);
+      const postGroupVal = postGroupEl ? postGroupEl.value : (c.custom_rules?.post_group_phases || 'Semifinales + 3er Lugar + Final');
+      const cols = buildDefaultBracketColumns(groupsCount, qual, postGroupVal);
+      commitBracketColumnsUpdate(cols, 'Actualizado: Cruces restablecidos.');
+    }
+
+    function onCustomBracketRuleChange(sourceField = '') {
+      isEditingAdminForm = true;
+      const c = getActiveConfig();
+      const prevCr = c.custom_rules || {};
+      const groupsCount = Math.max(0, Number(document.getElementById('cfgCustomGroupsCount').value) || 0);
+      const qual = Math.max(0, Number(document.getElementById('cfgCustomQualifiers').value) || 0);
+      const customCrossings = document.getElementById('cfgCustomCrossings').value.trim();
+      const postGroupVal = document.getElementById('cfgCustomPostGroup').value;
+
+      let cols;
+      if (sourceField === 'meta' && Array.isArray(prevCr.bracket_columns) && prevCr.bracket_columns.length) {
+        cols = cloneBracketColumns(prevCr.bracket_columns);
+      } else if (sourceField === 'crossings') {
+        cols = getDraftBracketColumnsFromForm();
+        const qCol = cols.find(col => col.key === 'cuartos');
+        if (qCol) {
+          const parsedList = customCrossings.split(',').map(s => s.trim()).filter(Boolean);
+          qCol.items = parsedList.length ? parsedList : buildDefaultQuarterItems(groupsCount, qual);
+        }
+      } else {
+        const expected = buildDefaultBracketColumns(groupsCount, qual, postGroupVal);
+        const prevKeys = (prevCr.bracket_columns || []).map(col => col.key).join('|');
+        const expKeys = expected.map(col => col.key).join('|');
+        const structureChanged =
+          Number(prevCr.groups_count) !== groupsCount ||
+          Number(prevCr.qualifiers_per_group) !== qual ||
+          prevKeys !== expKeys;
+
+        if (!structureChanged && Array.isArray(prevCr.bracket_columns) && prevCr.bracket_columns.length) {
+          cols = cloneBracketColumns(prevCr.bracket_columns);
+        } else {
+          cols = expected;
+          const qCol = cols.find(col => col.key === 'cuartos');
+          if (qCol) {
+            if (sourceField === 'phases' && customCrossings && prevKeys === expKeys) {
+              qCol.items = customCrossings.split(',').map(s => s.trim()).filter(Boolean);
+            } else {
+              document.getElementById('cfgCustomCrossings').value = qCol.items.join(', ');
+            }
+          }
+        }
+      }
+
+      const finalQCol = cols.find(col => col.key === 'cuartos');
+      c.custom_rules = {
+        ...prevCr,
         groups_count: groupsCount,
         qualifiers_per_group: qual,
-        crossings: customCrossings,
-        post_group_phases: document.getElementById('cfgCustomPostGroup').value,
+        crossings: finalQCol ? (sourceField === 'crossings' ? customCrossings : finalQCol.items.join(', ')) : customCrossings,
+        post_group_phases: postGroupVal,
         quarter_format: document.getElementById('cfgQuarterFormat').value.trim(),
         semi_format: document.getElementById('cfgSemiFormat').value.trim(),
         final_format: document.getElementById('cfgFinalFormat').value.trim(),
         bracket_columns: cols
       };
       c.custom_rules_json = JSON.stringify(c.custom_rules);
+      selectedBracketSlot = null;
+      selectedBracketToken = null;
+      syncPendingKnockoutMatchesFromBracket(cols);
       saveState();
       refreshBracketPreviewLive();
+      renderPublicMatches();
       queueConfigAutoSave(false);
     }
 
@@ -5103,6 +5557,7 @@
       const groupsEl = document.getElementById('cfgCustomGroupsCount');
       const qualEl = document.getElementById('cfgCustomQualifiers');
       const hint = document.getElementById('knockoutBuilderHint');
+      const paletteEl = document.getElementById('bracketSeedPalette');
       const preview = document.getElementById('adminProjectedBracketsPreview');
       if (!groupsEl || !qualEl || !preview) return;
 
@@ -5114,7 +5569,7 @@
       const qualifiedSeeds = [];
       groupLetters.forEach(gl => {
         for (let pos = 1; pos <= qual; pos++) {
-          qualifiedSeeds.push(`${pos}º ${gl}`);
+          qualifiedSeeds.push(`${pos}${gl}`);
         }
       });
 
@@ -5123,28 +5578,246 @@
       }
 
       const cols = getDraftBracketColumnsFromForm();
-      preview.innerHTML = cols.map((col, colIdx) => `
-        <div class="p-2.5 rounded-xl bg-white border border-steel/35 space-y-1.5"
+      const groupRankingsMap = getProjectedGroupRankingsMap();
+      const primaryColIdx = cols.findIndex(c => c.key === 'cuartos') !== -1
+        ? cols.findIndex(c => c.key === 'cuartos')
+        : cols.findIndex(c => c.key === 'semis');
+
+      if (paletteEl) {
+        if (primaryColIdx === -1) {
+          paletteEl.classList.add('hidden');
+          paletteEl.innerHTML = '';
+        } else {
+          const placedTokens = new Set();
+          (cols[primaryColIdx].items || []).forEach(txt => {
+            const p = parseMatchupItem(txt);
+            placedTokens.add(p.a.toLowerCase());
+            placedTokens.add(p.b.toLowerCase());
+          });
+          const teams = getTournamentTeams();
+          const chipClass = (token, isPlaced) => {
+            const isSel = selectedBracketToken && selectedBracketToken.toLowerCase() === token.toLowerCase();
+            if (isSel) return 'px-2 py-1 rounded-lg border border-crimson bg-rose-50 ring-2 ring-crimson text-navy font-extrabold inline-flex items-center gap-1 cursor-grab active:cursor-grabbing';
+            if (isPlaced) return 'px-2 py-1 rounded-lg border border-emerald-400/70 bg-emerald-50 text-emerald-900 font-bold inline-flex items-center gap-1 cursor-grab active:cursor-grabbing';
+            return 'px-2 py-1 rounded-lg border border-steel/40 bg-cream/60 hover:bg-cream text-navy font-bold inline-flex items-center gap-1 cursor-grab active:cursor-grabbing';
+          };
+
+          const seedChips = qualifiedSeeds.map(seed => {
+            const info = resolveProjectedSeedPreview(seed, groupRankingsMap);
+            const placed = placedTokens.has(seed.toLowerCase());
+            const safeJs = escapeJsSingle(seed);
+            return `<button type="button" draggable="true"
+              ondragstart="handleBracketTokenDragStart(event, '${safeJs}')"
+              onclick="handleBracketTokenClick('${safeJs}')"
+              class="${chipClass(seed, placed)}">
+              ${placed ? '<i class="fa-solid fa-check text-emerald-700 text-[9px]"></i>' : ''}
+              <span>${escapeHtml(seed)}</span>
+              ${info.resolvedTeam ? `<span class="text-[9px] font-semibold opacity-70">· ${escapeHtml(info.resolvedTeam)}</span>` : ''}
+            </button>`;
+          }).join('');
+
+          const teamChips = teams.map(eq => {
+            const tName = String(eq.nombre_equipo || '').trim();
+            if (!tName) return '';
+            const placed = placedTokens.has(tName.toLowerCase());
+            const safeJs = escapeJsSingle(tName);
+            return `<button type="button" draggable="true"
+              ondragstart="handleBracketTokenDragStart(event, '${safeJs}')"
+              onclick="handleBracketTokenClick('${safeJs}')"
+              class="${chipClass(tName, placed)}">
+              ${renderTeamBadgeHtml(tName, eq.color_camiseta, 'w-3.5 h-3.5')}
+              <span class="truncate max-w-[120px]">${escapeHtml(tName)}</span>
+            </button>`;
+          }).join('');
+
+          paletteEl.classList.remove('hidden');
+          paletteEl.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-extrabold uppercase text-navy/65">Posiciones clasificadas (arrastra o toca un casillero):</div>
+              <div class="flex flex-wrap gap-1.5">${seedChips || '<span class="text-navy/50">Configura grupos y clasificados.</span>'}</div>
+            </div>
+            ${teams.length ? `
+              <div class="space-y-1.5 pt-1.5 border-t border-cream">
+                <div class="text-[10px] font-extrabold uppercase text-navy/65">Equipos del torneo (asignación directa):</div>
+                <div class="flex flex-wrap gap-1.5">${teamChips}</div>
+              </div>
+            ` : ''}
+          `;
+        }
+      }
+
+      preview.innerHTML = cols.map((col, colIdx) => {
+        const slotEditable = isEditableSlotColumn(col, cols);
+        return `
+        <div class="p-2.5 rounded-xl bg-white border border-steel/35 space-y-1.5 min-w-0"
           ondragover="handleBracketDragOver(event)"
           ondrop="handleBracketDrop(event, ${colIdx}, -1)">
           <p class="font-extrabold text-navy text-[11px] uppercase border-b border-cream pb-1">${escapeHtml(col.title)}</p>
-          ${(col.items || []).map((itemText, itemIdx) => `
+          ${(col.items || []).map((itemText, itemIdx) => {
+            if (slotEditable) {
+              const parsed = parseMatchupItem(itemText);
+              const isSelA = Boolean(selectedBracketSlot && selectedBracketSlot.colIdx === colIdx && selectedBracketSlot.itemIdx === itemIdx && selectedBracketSlot.side === 'a');
+              const isSelB = Boolean(selectedBracketSlot && selectedBracketSlot.colIdx === colIdx && selectedBracketSlot.itemIdx === itemIdx && selectedBracketSlot.side === 'b');
+              const semiArrow = col.key === 'cuartos' ? ` → Semi ${itemIdx < 2 ? 1 : 2}` : '';
+              const matchTag = col.key === 'cuartos' ? `Cuartos ${itemIdx + 1}` : `Semi ${itemIdx + 1}`;
+              const slotClass = (sel) => `w-full px-2 py-1.5 rounded-lg border text-[11px] text-left flex items-center gap-1 cursor-grab active:cursor-grabbing transition min-w-0 ${sel ? 'ring-2 ring-crimson bg-rose-50 border-crimson' : 'bg-cream/65 border-steel/30 hover:border-crimson/60 hover:bg-cream'}`;
+              return `
+                <div class="p-2 rounded-lg bg-cream/30 border border-steel/30 space-y-1.5 min-w-0"
+                  ondragover="handleBracketDragOver(event)"
+                  ondrop="handleBracketDrop(event, ${colIdx}, ${itemIdx})">
+                  <div draggable="true"
+                    ondragstart="handleBracketDragStart(event, ${colIdx}, ${itemIdx})"
+                    class="flex items-center justify-between gap-1 text-[9px] font-extrabold text-navy/65 uppercase cursor-grab active:cursor-grabbing select-none"
+                    title="Arrastra esta cabecera para reordenar el partido">
+                    <span class="truncate">${escapeHtml(matchTag + semiArrow)}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="swapMatchupSides(${colIdx}, ${itemIdx})" title="Invertir localía" class="px-1 py-0.5 rounded bg-white hover:bg-cream text-navy border border-steel/30">⇄</button>
+                      <i class="fa-solid fa-grip-lines text-navy/45 text-[10px]"></i>
+                    </div>
+                  </div>
+                  <div draggable="true"
+                    ondragstart="handleBracketSlotDragStart(event, ${colIdx}, ${itemIdx}, 'a')"
+                    ondragover="handleBracketSlotDragOver(event)"
+                    ondragleave="this.classList.remove('drag-over')"
+                    ondrop="handleBracketSlotDrop(event, ${colIdx}, ${itemIdx}, 'a')"
+                    onclick="handleBracketSlotClick(${colIdx}, ${itemIdx}, 'a')"
+                    class="${slotClass(isSelA)}">
+                    ${renderBracketSideContentHtml(parsed.a, groupRankingsMap)}
+                  </div>
+                  <div class="text-center text-[9px] font-extrabold text-navy/45 leading-none">vs</div>
+                  <div draggable="true"
+                    ondragstart="handleBracketSlotDragStart(event, ${colIdx}, ${itemIdx}, 'b')"
+                    ondragover="handleBracketSlotDragOver(event)"
+                    ondragleave="this.classList.remove('drag-over')"
+                    ondrop="handleBracketSlotDrop(event, ${colIdx}, ${itemIdx}, 'b')"
+                    onclick="handleBracketSlotClick(${colIdx}, ${itemIdx}, 'b')"
+                    class="${slotClass(isSelB)}">
+                    ${renderBracketSideContentHtml(parsed.b, groupRankingsMap)}
+                  </div>
+                </div>
+              `;
+            }
+
+            const feedHint = col.key === 'semis' ? buildQuarterFeedHint(itemText, cols) : '';
+            return `
             <div draggable="true"
               ondragstart="handleBracketDragStart(event, ${colIdx}, ${itemIdx})"
               ondragover="handleBracketDragOver(event)"
               ondrop="handleBracketDrop(event, ${colIdx}, ${itemIdx})"
-              class="p-2 rounded bg-cream/65 border border-steel/30 font-semibold text-navy cursor-grab active:cursor-grabbing flex items-center justify-between gap-1.5">
-              <span class="truncate">${escapeHtml(itemText)}</span>
-              <i class="fa-solid fa-grip-lines text-navy/45 text-[10px] shrink-0"></i>
+              class="p-2 rounded bg-cream/65 border border-steel/30 font-semibold text-navy cursor-grab active:cursor-grabbing flex flex-col gap-0.5 min-w-0">
+              <div class="flex items-center justify-between gap-1.5 min-w-0">
+                <span class="truncate">${escapeHtml(itemText)}</span>
+                <i class="fa-solid fa-grip-lines text-navy/45 text-[10px] shrink-0"></i>
+              </div>
+              ${feedHint ? `<span class="text-[9px] font-semibold text-navy/60 break-words">${escapeHtml(feedHint)}</span>` : ''}
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    function handleBracketSlotDragStart(e, colIdx, itemIdx, side) {
+      if (e) e.stopPropagation();
+      draggedBracketInfo = null;
+      draggedBracketToken = null;
+      draggedBracketSlot = { colIdx, itemIdx, side };
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', `slot:${colIdx}:${itemIdx}:${side}`); } catch (err) {}
+      }
+    }
+
+    function handleBracketTokenDragStart(e, token) {
+      if (e) e.stopPropagation();
+      draggedBracketInfo = null;
+      draggedBracketSlot = null;
+      draggedBracketToken = String(token || '').trim();
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'copyMove';
+        try { e.dataTransfer.setData('text/plain', draggedBracketToken); } catch (err) {}
+      }
+    }
+
+    function handleBracketSlotDragOver(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const target = e.currentTarget;
+      if (target) target.classList.add('drag-over');
+    }
+
+    function handleBracketSlotDrop(e, targetColIdx, targetItemIdx, targetSide) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      if (!isAdminSession()) return;
+
+      const slot = draggedBracketSlot;
+      const token = draggedBracketToken;
+      draggedBracketSlot = null;
+      draggedBracketToken = null;
+      draggedBracketInfo = null;
+
+      if (slot) {
+        if (slot.colIdx !== targetColIdx) return;
+        swapBracketSlots(targetColIdx, slot.itemIdx, slot.side, targetItemIdx, targetSide);
+        return;
+      }
+      if (token) {
+        assignOrSwapTokenInBracketSlot(targetColIdx, targetItemIdx, targetSide, token);
+      }
+    }
+
+    function handleBracketSlotClick(colIdx, itemIdx, side) {
+      if (!isAdminSession()) return;
+      if (selectedBracketToken) {
+        assignOrSwapTokenInBracketSlot(colIdx, itemIdx, side, selectedBracketToken);
+        return;
+      }
+      if (!selectedBracketSlot) {
+        selectedBracketSlot = { colIdx, itemIdx, side };
+        refreshBracketPreviewLive();
+        renderPublicMatches();
+        return;
+      }
+      if (selectedBracketSlot.colIdx === colIdx && selectedBracketSlot.itemIdx === itemIdx && selectedBracketSlot.side === side) {
+        selectedBracketSlot = null;
+        refreshBracketPreviewLive();
+        renderPublicMatches();
+        return;
+      }
+      if (selectedBracketSlot.colIdx === colIdx) {
+        swapBracketSlots(colIdx, selectedBracketSlot.itemIdx, selectedBracketSlot.side, itemIdx, side);
+        return;
+      }
+      selectedBracketSlot = { colIdx, itemIdx, side };
+      refreshBracketPreviewLive();
+      renderPublicMatches();
+    }
+
+    function handleBracketTokenClick(token) {
+      if (!isAdminSession()) return;
+      const clean = String(token || '').trim();
+      if (!clean) return;
+      if (selectedBracketSlot) {
+        assignOrSwapTokenInBracketSlot(selectedBracketSlot.colIdx, selectedBracketSlot.itemIdx, selectedBracketSlot.side, clean);
+        return;
+      }
+      selectedBracketToken = selectedBracketToken && selectedBracketToken.toLowerCase() === clean.toLowerCase() ? null : clean;
+      refreshBracketPreviewLive();
     }
 
     function handleBracketDragStart(e, colIdx, itemIdx) {
+      if (e) e.stopPropagation();
+      draggedBracketSlot = null;
+      draggedBracketToken = null;
       draggedBracketInfo = { colIdx, itemIdx };
-      if (e && e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+      if (e && e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', `match:${colIdx}:${itemIdx}`); } catch (err) {}
+      }
     }
 
     function handleBracketDragOver(e) {
@@ -5157,20 +5830,13 @@
     function handleBracketDrop(e, targetColIdx, targetItemIdx) {
       e.preventDefault();
       document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-      if (!draggedBracketInfo) return;
+      if (draggedBracketSlot || draggedBracketToken || !draggedBracketInfo) return;
 
       const { colIdx: fromColIdx, itemIdx: fromItemIdx } = draggedBracketInfo;
       draggedBracketInfo = null;
       if (fromColIdx !== targetColIdx) return;
 
-      const c = getActiveConfig();
-      const cols = c.custom_rules && Array.isArray(c.custom_rules.bracket_columns)
-        ? c.custom_rules.bracket_columns
-        : buildDefaultBracketColumns(
-            Number(document.getElementById('cfgCustomGroupsCount').value) || 2,
-            Number(document.getElementById('cfgCustomQualifiers').value) || 2
-          );
-
+      const cols = getDraftBracketColumnsFromForm();
       const list = cols[targetColIdx] && cols[targetColIdx].items;
       if (!list || fromItemIdx === targetItemIdx) return;
 
@@ -5178,21 +5844,13 @@
       const insertAt = targetItemIdx < 0 ? list.length : targetItemIdx;
       list.splice(insertAt, 0, moved);
 
-      c.custom_rules = {
-        ...(c.custom_rules || {}),
-        bracket_columns: cols
-      };
-      c.custom_rules_json = JSON.stringify(c.custom_rules);
-      saveState();
-      refreshBracketPreviewLive();
-      renderPublicMatches();
-      queueConfigAutoSave(false);
+      commitBracketColumnsUpdate(cols, 'Actualizado: Orden de llaves.');
     }
 
     function toggleCustomFormatInput() {
       isEditingAdminForm = true;
       const sel = document.getElementById('cfgFormatoSelect').value;
-      const isCustom = sel === 'PERSONALIZADO' || sel === 'Grupos + Eliminación';
+      const isCustom = sel === 'PERSONALIZADO' || sel === 'Grupos + Eliminación' || sel === 'Eliminación Directa';
       document.getElementById('cfgFormatoCustom').classList.toggle('hidden', sel !== 'PERSONALIZADO');
       document.getElementById('customTournamentRulesBox').classList.toggle('hidden', !isCustom);
       refreshBracketPreviewLive();
@@ -5220,7 +5878,7 @@
         sel.value = c.formato;
         customInp.value = '';
         customInp.classList.add('hidden');
-        customRulesBox.classList.toggle('hidden', c.formato !== 'Grupos + Eliminación');
+        customRulesBox.classList.toggle('hidden', c.formato !== 'Grupos + Eliminación' && c.formato !== 'Eliminación Directa');
       } else {
         sel.value = 'PERSONALIZADO';
         customInp.value = c.formato || '';
@@ -6097,13 +6755,7 @@
         return;
       }
 
-      const allStandings = computeStandings();
-      const groupRankingsMap = new Map();
-      allStandings.forEach(row => {
-        const g = String(row.grupo || 'A').trim().toUpperCase();
-        if (!groupRankingsMap.has(g)) groupRankingsMap.set(g, []);
-        groupRankingsMap.get(g).push(row);
-      });
+      const groupRankingsMap = getProjectedGroupRankingsMap();
 
       const tMatches = getTournamentMatches();
       const matchOutcomesMap = {};
@@ -6194,7 +6846,7 @@
         : [];
 
       const cr = cfg.custom_rules || {};
-      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2);
+      const cols = cr.bracket_columns || buildDefaultBracketColumns(Number(cr.groups_count) || 2, Number(cr.qualifiers_per_group) || 2, cr.post_group_phases || '');
 
       let pairsToCreate = [];
       if (phaseKey === 'quarters') {
@@ -6521,7 +7173,7 @@
                 Number(existingLocal.custom_rules.qualifiers_per_group) === Number(norm.custom_rules.qualifiers_per_group)
               );
               const localHasQuarters = Boolean(localCols && localCols.some(col => col.key === 'cuartos'));
-              const normHasQuarters = Number(norm.custom_rules.groups_count) >= 2 && Number(norm.custom_rules.qualifiers_per_group) >= 4;
+              const normHasQuarters = shouldIncludeQuarters(norm.custom_rules.groups_count, norm.custom_rules.qualifiers_per_group, norm.custom_rules.post_group_phases);
               const mergedCustomRules = {
                 ...norm.custom_rules,
                 ...(!remoteHasBracketCols && localCols && sameGroupConfig && localHasQuarters === normHasQuarters
@@ -6699,6 +7351,9 @@
         adminForm.addEventListener('change', onAdminFieldActivity);
       }
       document.addEventListener('dragend', () => {
+        draggedBracketInfo = null;
+        draggedBracketSlot = null;
+        draggedBracketToken = null;
         document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
       });
 
