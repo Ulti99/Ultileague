@@ -168,6 +168,70 @@
     </div>
   </div>
 
+  <!-- MODAL FINALIZAR / EDITAR RESUMEN DEL TORNEO -->
+  <div id="tournamentFinalizeModal" class="fixed inset-0 z-50 hidden bg-navy/60 flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeTournamentFinalizeModal()">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto thin-scroll border-2 border-navy shadow-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-cream pb-3">
+        <div class="min-w-0">
+          <h3 id="finalizeModalTitle" class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
+            <i class="fa-solid fa-flag-checkered text-crimson"></i> Finalizar Torneo
+          </h3>
+          <p id="finalizeModalSubtitle" class="text-xs font-semibold text-navy/70 mt-0.5 truncate"></p>
+        </div>
+        <button type="button" onclick="closeTournamentFinalizeModal()" class="px-2.5 py-1.5 rounded-lg bg-cream hover:bg-steel/30 text-navy font-bold text-xs shrink-0">
+          <i class="fa-solid fa-xmark"></i> Cerrar
+        </button>
+      </div>
+
+      <div id="finalizeModalMatchWarning" class="p-2.5 rounded-xl text-xs font-semibold"></div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h4 class="text-xs font-extrabold uppercase text-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-ranking-star text-crimson"></i> Posiciones Finales
+          </h4>
+          <button type="button" onclick="recalculateFinalizeModalPlaces()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cream hover:bg-steel/25 text-navy border border-steel/40">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Recalcular automático
+          </button>
+        </div>
+        <p class="text-[11px] text-navy/65">Usa ↑ y ↓ si necesitas ajustar manualmente el orden final antes de guardar.</p>
+        <div id="finalizeModalPlacesList" class="space-y-1.5 max-h-[260px] overflow-y-auto thin-scroll pr-0.5"></div>
+      </div>
+
+      <div id="finalizeRevealSotgWrap" class="hidden p-2.5 rounded-xl bg-cream/70 border border-steel/40">
+        <label class="flex items-center gap-2 text-xs font-bold text-navy cursor-pointer">
+          <input type="checkbox" id="finalizeRevealSotgCheck" class="rounded border-steel accent-crimson w-4 h-4 shrink-0" />
+          <span>Revelar ranking de Espíritu de Juego (SOTG) al finalizar</span>
+        </label>
+      </div>
+
+      <div class="space-y-1">
+        <label for="finalizeModalNotes" class="block text-xs font-extrabold uppercase text-navy">
+          Notas de cierre / Premios especiales (opcional)
+        </label>
+        <textarea id="finalizeModalNotes" rows="3" placeholder="Ej: MVP, mención especial, agradecimientos, sede próxima fecha..."
+          class="w-full rounded-xl border border-steel/50 bg-cream/40 px-3 py-2 text-xs text-navy focus:outline-none focus:ring-2 focus:ring-steel"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-cream">
+        <button type="button" id="btnModalReopenTournament" onclick="reopenTournament(finalizeModalTournamentId)"
+          class="hidden px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-crimson border border-crimson/40 font-bold text-xs">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reabrir Torneo
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeTournamentFinalizeModal()"
+            class="px-3.5 py-2 rounded-xl bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold text-xs">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmFinalizeTournament" onclick="confirmSaveTournamentClosure()"
+            class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs shadow">
+            <i class="fa-solid fa-flag-checkered mr-1"></i> Guardar y Finalizar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
     <!-- ==================== VISTA 1: TORNEO ==================== -->
@@ -185,7 +249,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap mb-0.5">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cream text-navy border border-steel/40">
+              <span id="pubTournamentStatusPill" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cream text-navy border border-steel/40">
                 Ultimate Frisbee • En Vivo
               </span>
               <span class="text-[11px] font-semibold text-navy/65">Toca un equipo para ver historial y próximos partidos</span>
@@ -196,11 +260,87 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 w-full lg:w-auto min-w-0">
-          <input type="text" id="publicGeneralLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 min-w-0 lg:w-56" />
+        <div class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 w-full lg:w-auto min-w-0">
+          <input type="text" id="publicGeneralLink" readonly class="rounded-xl border border-steel/50 bg-cream/60 px-2.5 py-2 text-[11px] font-mono flex-1 min-w-0 lg:w-52" />
           <button type="button" onclick="copyPublicGeneralLink()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
             <i class="fa-solid fa-share-nodes mr-1"></i> Link Público
           </button>
+          <button type="button" id="btnPubFinalizeOrEdit" onclick="openTournamentFinalizeModal()" class="hidden bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap shrink-0">
+            <i class="fa-solid fa-flag-checkered mr-1"></i> Finalizar Torneo
+          </button>
+        </div>
+      </div>
+
+      <!-- RESUMEN FINAL DEL TORNEO (visible cuando está FINALIZADO) -->
+      <div id="pubTournamentSummaryCard" class="hidden bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border-2 border-navy/25 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 border-b border-cream pb-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-crimson text-cream">
+                <i class="fa-solid fa-trophy"></i> Torneo Finalizado
+              </span>
+              <span id="pubSummaryMeta" class="text-[11px] font-semibold text-navy/65"></span>
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-navy">Resumen Final del Torneo</h2>
+            <div id="pubSummaryMatchChips" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+          </div>
+
+          <div id="pubSummaryAdminActions" class="hidden flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openTournamentFinalizeModal()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">
+              <i class="fa-solid fa-pen-to-square mr-1"></i> Editar Resumen
+            </button>
+            <button type="button" onclick="reopenTournament()" class="bg-white hover:bg-rose-50 text-crimson border border-crimson/40 font-bold text-[11px] px-3 py-1.5 rounded-xl whitespace-nowrap">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Reabrir Torneo
+            </button>
+            <button type="button" id="btnSummarySendPlayerHub" onclick="sendTournamentStatsToPlayerHub()" class="bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold text-[11px] px-2.5 py-1.5 rounded-xl whitespace-nowrap">
+              <i class="fa-solid fa-paper-plane mr-1 text-steel"></i> Enviar a PlayerHub
+            </button>
+          </div>
+        </div>
+
+        <div id="pubSummaryPodium" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+        <div id="pubSummaryKpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
+        <div id="pubSummaryPlacesWrap" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-xs font-extrabold uppercase text-navy flex items-center gap-1.5">
+              <i class="fa-solid fa-list-ol text-crimson"></i> Tabla Final de Posiciones
+            </h3>
+            <span id="pubSummaryOrderNote" class="hidden text-[10px] font-semibold text-navy/60">Orden ajustado manualmente por administración</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-steel/30">
+            <table class="w-full text-[11px] sm:text-xs text-left">
+              <thead class="bg-cream/65 text-navy/75 uppercase text-[10px]">
+                <tr class="border-b border-steel/25">
+                  <th class="py-2 px-2 text-center w-10">Lugar</th>
+                  <th class="py-2 px-2">Equipo</th>
+                  <th class="py-2 px-1.5 text-center">Grp</th>
+                  <th class="py-2 px-1.5 text-center">PJ</th>
+                  <th class="py-2 px-1.5 text-center">G-E-P</th>
+                  <th class="py-2 px-1.5 text-center hidden sm:table-cell">PF-PC</th>
+                  <th class="py-2 px-1.5 text-center">DG</th>
+                  <th class="py-2 px-1.5 text-center">Pts</th>
+                  <th id="pubSummarySotgColHeader" class="py-2 px-2 text-center">SOTG</th>
+                </tr>
+              </thead>
+              <tbody id="pubSummaryPlacesBody" class="divide-y divide-cream bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="pubSummaryLeadersWrap" class="hidden space-y-2">
+          <h3 class="text-xs font-extrabold uppercase text-navy flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-crimson"></i> Líderes Individuales
+          </h3>
+          <div id="pubSummaryLeadersGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div id="pubSummaryNotesWrap" class="hidden p-3 rounded-xl bg-cream/60 border border-steel/35 text-xs text-navy space-y-1">
+          <p class="text-[10px] font-extrabold uppercase text-navy/70 flex items-center gap-1">
+            <i class="fa-solid fa-note-sticky text-crimson"></i> Notas de Cierre
+          </p>
+          <p id="pubSummaryNotesText" class="whitespace-pre-line break-words text-navy/90"></p>
         </div>
       </div>
 
@@ -921,9 +1061,33 @@
           <button type="button" onclick="copyPublicGeneralLink()" class="bg-steel hover:bg-steel/80 text-navy font-bold text-xs px-3.5 py-2 rounded-xl">
             <i class="fa-solid fa-share-nodes mr-1"></i> Copiar Link Público
           </button>
+          <button type="button" id="btnAdminFinalizeTournament" onclick="openTournamentFinalizeModal()" class="bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-3.5 py-2 rounded-xl">
+            <i class="fa-solid fa-flag-checkered mr-1"></i> Finalizar Torneo
+          </button>
           <button type="button" onclick="createNewSimultaneousTournament()" class="bg-navy hover:bg-navy/90 text-cream font-bold text-xs px-4 py-2 rounded-xl">
             <i class="fa-solid fa-plus mr-1"></i> Nuevo Evento Simultáneo
           </button>
+        </div>
+      </div>
+
+      <div id="adminTournamentRegistryCard" class="bg-white/95 rounded-2xl p-4 sm:p-6 shadow-sm border border-steel/40 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cream pb-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-base sm:text-lg font-extrabold text-navy flex items-center gap-2">
+                <i class="fa-solid fa-box-archive text-crimson"></i> Registro de Torneos
+              </h3>
+              <span id="adminRegistryCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cream text-navy border border-steel/40">0 torneos</span>
+            </div>
+            <p class="text-xs text-navy/75">Guarda, consulta el resumen final, reabre o edita cualquier torneo almacenado.</p>
+          </div>
+          <button type="button" onclick="toggleCardCollapse('registry')" class="text-xs font-bold text-navy hover:text-crimson flex items-center gap-1 shrink-0 min-h-[32px]">
+            <i id="icon-registry" class="fa-solid fa-chevron-up"></i>
+            <span id="label-registry">Comprimir</span>
+          </button>
+        </div>
+        <div id="body-registry" class="space-y-3">
+          <div id="adminTournamentRegistryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </div>
 
@@ -1703,6 +1867,34 @@
       return cols;
     }
 
+    function normalizeTournamentClosure(raw, fallbackStatus = 'ACTIVO') {
+      const obj = raw && typeof raw === 'object' ? raw : {};
+      const statusRaw = String(obj.status || fallbackStatus || 'ACTIVO').trim().toUpperCase();
+      const status = statusRaw === 'FINALIZADO' ? 'FINALIZADO' : 'ACTIVO';
+      const customOrder = Array.isArray(obj.custom_places_order)
+        ? obj.custom_places_order.map(s => String(s || '').trim()).filter(Boolean)
+        : [];
+      return {
+        status,
+        finalized_at: String(obj.finalized_at || '').trim(),
+        updated_at: String(obj.updated_at || '').trim(),
+        custom_places_order: customOrder,
+        manual_order: Boolean(obj.manual_order && customOrder.length),
+        notes: String(obj.notes || ''),
+        snapshot: obj.snapshot && typeof obj.snapshot === 'object' ? obj.snapshot : null
+      };
+    }
+
+    function getTournamentClosure(cfg) {
+      const c = cfg || {};
+      const raw = c.custom_rules && typeof c.custom_rules === 'object' ? c.custom_rules.tournament_closure : null;
+      return normalizeTournamentClosure(raw, c.estado_torneo);
+    }
+
+    function isTournamentFinalized(cfg) {
+      return getTournamentClosure(cfg).status === 'FINALIZADO';
+    }
+
     function normalizeConfigFromSheet(c) {
       let parsedPauses = {};
       if (c.custom_block_pauses && typeof c.custom_block_pauses === 'object') {
@@ -1731,6 +1923,7 @@
       const rawQualifiers = parsedCustomRules.qualifiers_per_group ?? c.qualifiers_per_group;
       const groupsCount = rawGroupsCount !== undefined && rawGroupsCount !== null && rawGroupsCount !== '' ? Number(rawGroupsCount) : 2;
       const qualifiersPerGroup = rawQualifiers !== undefined && rawQualifiers !== null && rawQualifiers !== '' ? Number(rawQualifiers) : 2;
+      const parsedClosure = normalizeTournamentClosure(parsedCustomRules.tournament_closure || c.tournament_closure, c.estado_torneo);
 
       const customRulesObj = {
         groups_count: groupsCount,
@@ -1742,7 +1935,8 @@
         final_format: parsedCustomRules.final_format ?? c.final_format ?? '',
         bracket_columns: Array.isArray(parsedCustomRules.bracket_columns)
           ? parsedCustomRules.bracket_columns
-          : buildDefaultBracketColumns(groupsCount, qualifiersPerGroup, parsedCustomRules.post_group_phases ?? c.post_group_phases ?? '')
+          : buildDefaultBracketColumns(groupsCount, qualifiersPerGroup, parsedCustomRules.post_group_phases ?? c.post_group_phases ?? ''),
+        tournament_closure: parsedClosure
       };
 
       return {
@@ -1778,6 +1972,7 @@
         sotg_ocultar_activo: c.sotg_ocultar_activo || 'NO',
         sotg_umbral_partidos: Number(c.sotg_umbral_partidos) || 3,
         sotg_revelado: c.sotg_revelado || 'NO',
+        estado_torneo: parsedClosure.status,
         custom_rules: customRulesObj,
         custom_rules_json: JSON.stringify(customRulesObj)
       };
@@ -1795,7 +1990,7 @@
         publicRankingTab: 'general',
         eventsCollapsed: false,
         scheduleMode: 'list',
-        collapsedCards: { tables: false, schedule: false, groups: true, history: true },
+        collapsedCards: { tables: false, schedule: false, groups: true, history: true, registry: false },
         captainCardsCollapsed: {
           capSchedule: true,
           capStandings: true,
@@ -1819,7 +2014,7 @@
 
     let state = loadState();
     if (!state.apiUrl) state.apiUrl = DEFAULT_API_URL;
-    if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: false, groups: true, history: true };
+    if (!state.collapsedCards) state.collapsedCards = { tables: false, schedule: false, groups: true, history: true, registry: false };
     if (!state.captainCardsCollapsed) {
       state.captainCardsCollapsed = { capSchedule: true, capStandings: true, capInscription: true, capRoster: false, capSotg: true };
     }
@@ -1836,6 +2031,8 @@
     let lockedCaptainTeamId = '';
     let hasCompletedInitialSync = false;
     let isEditingAdminForm = false;
+    let finalizeModalTournamentId = '';
+    let finalizeModalDraftOrder = [];
     let draggedBracketInfo = null;
     let draggedBracketSlot = null;
     let draggedBracketToken = null;
@@ -1902,10 +2099,12 @@
     }
 
     function isUserTypingInEditableField() {
+      const finModal = document.getElementById('tournamentFinalizeModal');
+      if (finModal && !finModal.classList.contains('hidden')) return true;
       const ae = document.activeElement;
       if (!ae || !['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return false;
       return Boolean(
-        ae.closest('#adminConfigForm, #captainForm, #captainRosterPanel, #adminAddTeamForm, #adminMatchDatesList, #body-capSotg')
+        ae.closest('#adminConfigForm, #captainForm, #captainRosterPanel, #adminAddTeamForm, #adminMatchDatesList, #body-capSotg, #tournamentFinalizeModal')
       );
     }
 
@@ -2122,6 +2321,21 @@
       return (state.partidos || []).filter(p => String(p.id_torneo) === tid);
     }
 
+    function getTournamentDataById(tournamentId = null) {
+      const list = state.tournaments || [];
+      const targetId = String(tournamentId || getActiveConfig().id_torneo || '').trim();
+      const cfg = targetId
+        ? (list.find(t => String(t.id_torneo) === targetId) || getActiveConfig())
+        : getActiveConfig();
+      const tid = String(cfg.id_torneo || '');
+      const teams = tid ? (state.equipos || []).filter(e => String(e.id_torneo) === tid) : [];
+      const players = tid ? (state.jugadores || []).filter(j => String(j.id_torneo) === tid) : [];
+      const matches = tid ? (state.partidos || []).filter(p => String(p.id_torneo) === tid) : [];
+      const matchIdSet = new Set(matches.map(m => String(m.id_partido)));
+      const eventos = (state.eventos || []).filter(ev => matchIdSet.has(String(ev.id_partido)));
+      return { cfg, teams, players, matches, eventos };
+    }
+
     function onManualHoursChange() {
       isEditingAdminForm = true;
       const cfg = getActiveConfig();
@@ -2233,9 +2447,12 @@
       }
     }
 
-    function renderTeamBadgeHtml(teamName, color, sizeClass = 'w-5 h-5') {
+    function renderTeamBadgeHtml(teamName, color, sizeClass = 'w-5 h-5', tournamentId = null) {
       const cleanName = String(teamName || '').trim();
-      const eq = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim() === cleanName);
+      const pool = tournamentId
+        ? (state.equipos || []).filter(e => String(e.id_torneo) === String(tournamentId))
+        : getTournamentTeams();
+      const eq = pool.find(e => String(e.nombre_equipo || '').trim() === cleanName);
       const logo = eq && (eq.logo_equipo_url || '').trim();
       const bg = color || (eq && eq.color_camiseta) || '#0C324A';
       if (logo) {
@@ -2508,8 +2725,10 @@
     }
 
     function applyCollapsedCardsUI() {
-      ['tables', 'schedule', 'groups', 'history'].forEach(key => {
-        const isCol = state.collapsedCards[key] !== false;
+      ['tables', 'schedule', 'groups', 'history', 'registry'].forEach(key => {
+        const isCol = key === 'registry'
+          ? Boolean(state.collapsedCards[key])
+          : state.collapsedCards[key] !== false;
         const body = document.getElementById(`body-${key}`);
         const icon = document.getElementById(`icon-${key}`);
         const label = document.getElementById(`label-${key}`);
@@ -2540,9 +2759,10 @@
       return `${mins}:${secs}`;
     }
 
-    function computeSotgStats() {
-      const teams = getTournamentTeams();
-      const matches = getTournamentMatches();
+    function computeSotgStats(opts = {}) {
+      const data = getTournamentDataById(opts && opts.tournamentId ? opts.tournamentId : null);
+      const teams = data.teams;
+      const matches = data.matches;
       const map = new Map();
 
       teams.forEach(eq => {
@@ -2573,13 +2793,15 @@
     }
 
     function computeStandings(opts = {}) {
-      const cfg = getActiveConfig();
-      const teams = getTournamentTeams();
-      const matches = getTournamentMatches();
+      const tid = opts && opts.tournamentId ? opts.tournamentId : null;
+      const data = getTournamentDataById(tid);
+      const cfg = data.cfg;
+      const teams = data.teams;
+      const matches = data.matches;
       const ptsWin = Number(cfg.pts_win ?? 3);
       const ptsDraw = Number(cfg.pts_draw ?? 1);
       const ptsLoss = Number(cfg.pts_loss ?? 0);
-      const sotgStats = computeSotgStats();
+      const sotgStats = computeSotgStats({ tournamentId: tid });
 
       const map = new Map();
       const h2h = new Map();
@@ -2723,9 +2945,10 @@
       if (!list.length) {
         sel.innerHTML = '<option value="">Sin eventos</option>';
       } else {
-        sel.innerHTML = list.map(t =>
-          `<option value="${escapeHtml(t.id_torneo)}" ${String(t.id_torneo) === String(cfg.id_torneo) ? 'selected' : ''}>${escapeHtml(t.nombre)}</option>`
-        ).join('');
+        sel.innerHTML = list.map(t => {
+          const suffix = isTournamentFinalized(t) ? ' [Finalizado]' : '';
+          return `<option value="${escapeHtml(t.id_torneo)}" ${String(t.id_torneo) === String(cfg.id_torneo) ? 'selected' : ''}>${escapeHtml((t.nombre || 'Torneo') + suffix)}</option>`;
+        }).join('');
       }
       const adminSes = isAdminSession();
       const showSelect = adminSes || (!hasTorneoUrlParam && list.length > 1);
@@ -2760,6 +2983,7 @@
         customBoxEl.textContent = '';
       }
 
+      renderTournamentSummary();
       renderStandings();
       renderGroupStandings();
       renderSotgTable();
@@ -2770,6 +2994,7 @@
       if (opts.forceAdminForm || !isEditingAdminForm) {
         renderAdminForm();
       }
+      renderAdminTournamentRegistry();
       renderAdminGroups();
       renderAdminPreviousTeams();
       renderAdminMatchDates();
@@ -2869,13 +3094,960 @@
       `).join('') : '<p class="text-xs text-navy/65">Sin grupos ni equipos cargados.</p>';
     }
 
-    function isSotgHiddenNow() {
-      const cfg = getActiveConfig();
-      if (cfg.sotg_ocultar_activo !== 'SI') return false;
+    function isSotgHiddenForTournament(cfg, matches) {
+      if (!cfg || cfg.sotg_ocultar_activo !== 'SI') return false;
       if (cfg.sotg_revelado === 'SI') return false;
       const threshold = Math.max(1, Number(cfg.sotg_umbral_partidos) || 3);
-      const finishedCount = getTournamentMatches().filter(p => String(p.estado).toUpperCase() === 'FINALIZADO').length;
+      const finishedCount = (matches || []).filter(p => String(p.estado).toUpperCase() === 'FINALIZADO').length;
       return finishedCount >= threshold;
+    }
+
+    function isSotgHiddenNow() {
+      return isSotgHiddenForTournament(getActiveConfig(), getTournamentMatches());
+    }
+
+    function formatClosureTimestamp(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      try {
+        return d.toLocaleString('es-CL', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return d.toISOString().slice(0, 16).replace('T', ' ');
+      }
+    }
+
+    function getMatchWinnerLoser(match) {
+      if (!match) return { winner: '', loser: '' };
+      const ga = Number(match.goles_a) || 0;
+      const gb = Number(match.goles_b) || 0;
+      if (ga >= gb) {
+        return { winner: String(match.equipo_a || '').trim(), loser: String(match.equipo_b || '').trim() };
+      }
+      return { winner: String(match.equipo_b || '').trim(), loser: String(match.equipo_a || '').trim() };
+    }
+
+    function computeAutoFinalPlaces(tournamentId = null) {
+      const { teams, matches } = getTournamentDataById(tournamentId);
+      const standings = computeStandings({ tournamentId });
+      const validTeams = new Set(teams.map(t => String(t.nombre_equipo || '').trim()).filter(Boolean));
+      const standingsOrder = standings.map(r => String(r.name || '').trim()).filter(n => validTeams.has(n));
+      const rankIndex = new Map(standingsOrder.map((name, idx) => [name, idx]));
+      const byStandings = (a, b) => (rankIndex.get(a) ?? 9999) - (rankIndex.get(b) ?? 9999);
+
+      const finished = matches.filter(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
+      const finalMatches = finished.filter(m => isMatchInBracketPhase(m, 'final'));
+      const thirdMatches = finished.filter(m => isMatchInBracketPhase(m, 'tercero'));
+      const semiMatches = finished.filter(m => isMatchInBracketPhase(m, 'semis'));
+      const quarterMatches = finished.filter(m => isMatchInBracketPhase(m, 'cuartos'));
+
+      const pickValidMatch = (list) => list.find(m =>
+        validTeams.has(String(m.equipo_a || '').trim()) && validTeams.has(String(m.equipo_b || '').trim())
+      ) || null;
+
+      const finalMatch = pickValidMatch(finalMatches);
+      const thirdMatch = pickValidMatch(thirdMatches);
+
+      const order = [];
+      const seen = new Set();
+      const pushUnique = (name) => {
+        const clean = String(name || '').trim();
+        if (!clean || !validTeams.has(clean) || seen.has(clean)) return;
+        seen.add(clean);
+        order.push(clean);
+      };
+
+      if (finalMatch) {
+        const { winner, loser } = getMatchWinnerLoser(finalMatch);
+        pushUnique(winner);
+        pushUnique(loser);
+      }
+      if (thirdMatch) {
+        const { winner, loser } = getMatchWinnerLoser(thirdMatch);
+        pushUnique(winner);
+        pushUnique(loser);
+      } else if (semiMatches.length) {
+        const semiLosers = semiMatches
+          .map(m => getMatchWinnerLoser(m).loser)
+          .filter(n => validTeams.has(n) && !seen.has(n))
+          .sort(byStandings);
+        semiLosers.forEach(pushUnique);
+      }
+      if (quarterMatches.length) {
+        const qLosers = quarterMatches
+          .map(m => getMatchWinnerLoser(m).loser)
+          .filter(n => validTeams.has(n) && !seen.has(n))
+          .sort(byStandings);
+        qLosers.forEach(pushUnique);
+      }
+      standingsOrder.forEach(pushUnique);
+
+      return { order, finalMatch, thirdMatch };
+    }
+
+    function computeTournamentIndividualLeaders(tournamentId = null) {
+      const { cfg, eventos } = getTournamentDataById(tournamentId);
+      const enabled = (cfg.track_player_stats || 'SI') === 'SI';
+      if (!enabled) {
+        return { enabled: false, hasData: false, goals: [], assists: [], defenses: [], callahans: [] };
+      }
+
+      const allowedKinds = new Set(['GOL', 'ASISTENCIA', 'DEFENSA', 'CALLAHAN']);
+      const map = new Map();
+
+      (eventos || []).forEach(ev => {
+        const kind = String(ev.kind || '').trim().toUpperCase();
+        if (!allowedKinds.has(kind)) return;
+        const evTeam = String(ev.equipo || '').trim();
+        const rawPlayer = String(ev.player || '').trim();
+        if (!rawPlayer || (evTeam && rawPlayer.toLowerCase() === evTeam.toLowerCase())) return;
+
+        const tagMatch = rawPlayer.match(/^(.*?)\s*\(#([^)]*)\)\s*$/);
+        const cleanName = (tagMatch ? tagMatch[1] : rawPlayer).trim();
+        if (!cleanName) return;
+        const key = `${evTeam.toLowerCase()}::${cleanName.toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, { name: cleanName, equipo: evTeam, goles: 0, asistencias: 0, defensas: 0, callahans: 0 });
+        }
+        const entry = map.get(key);
+        if (kind === 'GOL') {
+          entry.goles += 1;
+        } else if (kind === 'ASISTENCIA') {
+          entry.asistencias += 1;
+        } else if (kind === 'DEFENSA') {
+          entry.defensas += 1;
+        } else if (kind === 'CALLAHAN') {
+          entry.goles += 1;
+          entry.asistencias += 1;
+          entry.defensas += 1;
+          entry.callahans += 1;
+        }
+      });
+
+      const list = Array.from(map.values());
+      const topBy = (field) => list
+        .filter(item => item[field] > 0)
+        .sort((a, b) => (b[field] - a[field]) || String(a.name).localeCompare(String(b.name)))
+        .slice(0, 3)
+        .map(item => ({ name: item.name, equipo: item.equipo, value: item[field] }));
+
+      const goals = topBy('goles');
+      const assists = topBy('asistencias');
+      const defenses = topBy('defensas');
+      const callahans = topBy('callahans');
+      const hasData = Boolean(goals.length || assists.length || defenses.length || callahans.length);
+      return { enabled: true, hasData, goals, assists, defenses, callahans };
+    }
+
+    function buildTournamentSummaryData(tournamentId = null) {
+      const { cfg, teams, players, matches } = getTournamentDataById(tournamentId);
+      const tid = cfg.id_torneo;
+      const closure = getTournamentClosure(cfg);
+      const standings = computeStandings({ tournamentId: tid });
+      const standingsMap = new Map(standings.map(r => [String(r.name || '').trim(), r]));
+      const sotgStats = computeSotgStats({ tournamentId: tid });
+      const sotgMap = new Map(sotgStats.map(s => [String(s.name || '').trim(), s]));
+      const sotgVisible = !isSotgHiddenForTournament(cfg, matches);
+
+      const { order: autoOrder, finalMatch, thirdMatch } = computeAutoFinalPlaces(tid);
+      const validSet = new Set(autoOrder);
+      let placesOrder = autoOrder;
+      let isManualOrder = false;
+
+      if (closure.manual_order && closure.custom_places_order.length) {
+        const merged = [];
+        const seen = new Set();
+        closure.custom_places_order.forEach(name => {
+          const clean = String(name || '').trim();
+          if (clean && validSet.has(clean) && !seen.has(clean)) {
+            seen.add(clean);
+            merged.push(clean);
+          }
+        });
+        autoOrder.forEach(name => {
+          if (!seen.has(name)) {
+            seen.add(name);
+            merged.push(name);
+          }
+        });
+        if (merged.length) {
+          placesOrder = merged;
+          isManualOrder = true;
+        }
+      }
+
+      const rows = placesOrder.map((name, idx) => {
+        const st = standingsMap.get(name) || { name, grupo: 'A', color: '#0C324A', pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0, sotgAvg: 0 };
+        const sg = sotgMap.get(name) || { count: 0, total: 0, avg: '—' };
+        return {
+          place: idx + 1,
+          name: st.name,
+          grupo: st.grupo || 'A',
+          color: st.color || '#0C324A',
+          pj: Number(st.pj) || 0,
+          pg: Number(st.pg) || 0,
+          pe: Number(st.pe) || 0,
+          pp: Number(st.pp) || 0,
+          gf: Number(st.gf) || 0,
+          gc: Number(st.gc) || 0,
+          dg: (Number(st.gf) || 0) - (Number(st.gc) || 0),
+          pts: Number(st.pts) || 0,
+          sotgAvg: sg.avg || '—',
+          sotgCount: Number(sg.count) || 0,
+          sotgTotal: Number(sg.total) || 0
+        };
+      });
+
+      const matchesFinished = matches.filter(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
+      const matchesPending = matches.filter(m => String(m.estado || '').toUpperCase() !== 'FINALIZADO');
+      const totalGoals = matches.reduce((sum, m) => {
+        if (String(m.estado || '').toUpperCase() === 'PENDIENTE') return sum;
+        return sum + (Number(m.goles_a) || 0) + (Number(m.goles_b) || 0);
+      }, 0);
+      const playedMatchesCount = matches.filter(m => String(m.estado || '').toUpperCase() !== 'PENDIENTE').length;
+      const avgGoalsPerMatch = playedMatchesCount > 0 ? (totalGoals / playedMatchesCount).toFixed(1) : '0.0';
+
+      const sotgEvaluated = sotgStats.filter(s => s.count > 0 && s.avg !== '—');
+      let sotgWinners = [];
+      let overallSotgAvg = '—';
+      if (sotgEvaluated.length) {
+        const maxAvg = Math.max(...sotgEvaluated.map(s => Number(s.avg)));
+        sotgWinners = sotgEvaluated.filter(s => Number(s.avg) === maxAvg);
+        const totalScore = sotgEvaluated.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
+        const totalCount = sotgEvaluated.reduce((acc, s) => acc + (Number(s.count) || 0), 0);
+        overallSotgAvg = totalCount > 0 ? (totalScore / totalCount).toFixed(1) : '—';
+      }
+
+      const leaders = computeTournamentIndividualLeaders(tid);
+      const compactSnapshot = {
+        champion: rows[0] ? rows[0].name : '',
+        runner_up: rows[1] ? rows[1].name : '',
+        third: rows[2] ? rows[2].name : '',
+        sotg_winner: sotgVisible && sotgWinners.length ? sotgWinners.map(w => w.name).join(', ') : '',
+        sotg_avg: sotgVisible && sotgWinners.length ? sotgWinners[0].avg : '',
+        teams_count: teams.length,
+        matches_total: matches.length,
+        matches_finished: matchesFinished.length,
+        total_goals: totalGoals
+      };
+
+      return {
+        cfg,
+        closure,
+        rows,
+        autoOrder,
+        isManualOrder,
+        finalMatch,
+        thirdMatch,
+        leaders,
+        sotgVisible,
+        sotgWinners,
+        overallSotgAvg,
+        teamsCount: teams.length,
+        playersCount: players.length,
+        matchesTotal: matches.length,
+        matchesFinished: matchesFinished.length,
+        matchesPending: matchesPending.length,
+        totalGoals,
+        avgGoalsPerMatch,
+        compactSnapshot
+      };
+    }
+
+    function renderTournamentSummary() {
+      const cfg = getActiveConfig();
+      const finalized = isTournamentFinalized(cfg);
+      const adminSes = isAdminSession();
+
+      const pill = document.getElementById('pubTournamentStatusPill');
+      if (pill) {
+        if (finalized) {
+          pill.className = 'inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-crimson text-cream';
+          pill.innerHTML = '<i class="fa-solid fa-flag-checkered"></i> Torneo Finalizado';
+        } else {
+          pill.className = 'inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cream text-navy border border-steel/40';
+          pill.textContent = 'Ultimate Frisbee • En Vivo';
+        }
+      }
+
+      const pubBtn = document.getElementById('btnPubFinalizeOrEdit');
+      if (pubBtn) {
+        const showPubBtn = adminSes && Boolean(cfg.id_torneo);
+        pubBtn.classList.toggle('hidden', !showPubBtn);
+        if (finalized) {
+          pubBtn.className = `${showPubBtn ? '' : 'hidden '}bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap shrink-0`.trim();
+          pubBtn.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1 text-crimson"></i> Editar Resumen';
+        } else {
+          pubBtn.className = `${showPubBtn ? '' : 'hidden '}bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-3 py-2 rounded-xl whitespace-nowrap shrink-0`.trim();
+          pubBtn.innerHTML = '<i class="fa-solid fa-flag-checkered mr-1"></i> Finalizar Torneo';
+        }
+      }
+
+      const admBtn = document.getElementById('btnAdminFinalizeTournament');
+      if (admBtn) {
+        admBtn.disabled = !cfg.id_torneo;
+        if (finalized) {
+          admBtn.className = 'bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold text-xs px-3.5 py-2 rounded-xl';
+          admBtn.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1 text-crimson"></i> Editar Resumen';
+        } else {
+          admBtn.className = 'bg-crimson hover:bg-crimson/90 text-cream font-bold text-xs px-3.5 py-2 rounded-xl';
+          admBtn.innerHTML = '<i class="fa-solid fa-flag-checkered mr-1"></i> Finalizar Torneo';
+        }
+      }
+
+      const card = document.getElementById('pubTournamentSummaryCard');
+      if (!card) return;
+      if (!finalized || !cfg.id_torneo) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      const summary = buildTournamentSummaryData(cfg.id_torneo);
+      card.classList.remove('hidden');
+
+      const metaEl = document.getElementById('pubSummaryMeta');
+      if (metaEl) {
+        const finTxt = summary.closure.finalized_at ? `Cierre: ${formatClosureTimestamp(summary.closure.finalized_at)}` : 'Cierre registrado';
+        const updTxt = summary.closure.updated_at && summary.closure.updated_at !== summary.closure.finalized_at
+          ? ` • Editado: ${formatClosureTimestamp(summary.closure.updated_at)}`
+          : '';
+        metaEl.textContent = `${finTxt}${updTxt}`;
+      }
+
+      const adminActions = document.getElementById('pubSummaryAdminActions');
+      if (adminActions) adminActions.classList.toggle('hidden', !adminSes);
+
+      const chipsEl = document.getElementById('pubSummaryMatchChips');
+      if (chipsEl) {
+        const chips = [];
+        if (summary.finalMatch) {
+          chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-navy text-cream text-[10px] font-bold"><i class="fa-solid fa-trophy text-cream/80"></i> Final: ${escapeHtml(summary.finalMatch.equipo_a)} ${Number(summary.finalMatch.goles_a) || 0} - ${Number(summary.finalMatch.goles_b) || 0} ${escapeHtml(summary.finalMatch.equipo_b)}</span>`);
+        }
+        if (summary.thirdMatch) {
+          chips.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-cream text-navy border border-steel/40 text-[10px] font-bold">3er Lugar: ${escapeHtml(summary.thirdMatch.equipo_a)} ${Number(summary.thirdMatch.goles_a) || 0} - ${Number(summary.thirdMatch.goles_b) || 0} ${escapeHtml(summary.thirdMatch.equipo_b)}</span>`);
+        }
+        chipsEl.innerHTML = chips.join('');
+      }
+
+      const podiumEl = document.getElementById('pubSummaryPodium');
+      if (podiumEl) {
+        const cards = [];
+        const renderTeamRowBtn = (row, cls = '') => `
+          <button type="button" onclick="openTeamDetailModal('${escapeJsSingle(row.name)}')"
+            class="inline-flex items-center gap-2 font-extrabold text-sm hover:underline text-left min-w-0 max-w-full ${cls}">
+            ${renderTeamBadgeHtml(row.name, row.color, 'w-6 h-6', cfg.id_torneo)}
+            <span class="truncate">${escapeHtml(row.name)}</span>
+          </button>`;
+
+        if (summary.rows[0]) {
+          const r = summary.rows[0];
+          cards.push(`
+            <div class="p-3 rounded-xl bg-navy text-cream border-2 border-crimson shadow-sm space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-cream/85"><i class="fa-solid fa-trophy mr-1 text-amber-300"></i> 1° Campeón</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-crimson text-cream">${r.pts} pts</span>
+              </div>
+              <div class="min-w-0">${renderTeamRowBtn(r, 'text-cream')}</div>
+              <p class="text-[10px] font-semibold text-steel">${r.pg}G-${r.pe}E-${r.pp}P • DG ${formatGoalDiff(r.dg)}</p>
+            </div>
+          `);
+        }
+        if (summary.rows[1]) {
+          const r = summary.rows[1];
+          cards.push(`
+            <div class="p-3 rounded-xl bg-cream/75 border border-steel/45 space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-navy/80"><i class="fa-solid fa-medal mr-1 text-steel"></i> 2° Subcampeón</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-navy border border-steel/30">${r.pts} pts</span>
+              </div>
+              <div class="min-w-0">${renderTeamRowBtn(r, 'text-navy')}</div>
+              <p class="text-[10px] font-semibold text-navy/70">${r.pg}G-${r.pe}E-${r.pp}P • DG ${formatGoalDiff(r.dg)}</p>
+            </div>
+          `);
+        }
+        if (summary.rows[2]) {
+          const r = summary.rows[2];
+          cards.push(`
+            <div class="p-3 rounded-xl bg-white border border-steel/40 space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-navy/75"><i class="fa-solid fa-award mr-1 text-crimson"></i> 3° Lugar</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cream text-navy">${r.pts} pts</span>
+              </div>
+              <div class="min-w-0">${renderTeamRowBtn(r, 'text-navy')}</div>
+              <p class="text-[10px] font-semibold text-navy/70">${r.pg}G-${r.pe}E-${r.pp}P • DG ${formatGoalDiff(r.dg)}</p>
+            </div>
+          `);
+        }
+
+        if (!summary.sotgVisible) {
+          cards.push(`
+            <div class="p-3 rounded-xl bg-cream/55 border border-dashed border-steel/60 space-y-1 min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-crimson"><i class="fa-solid fa-eye-slash mr-1"></i> Espíritu (SOTG)</span>
+              <p class="text-xs font-extrabold text-navy">SOTG en reserva</p>
+              <p class="text-[10px] text-navy/65">Administración puede revelarlo desde Editar Resumen.</p>
+            </div>
+          `);
+        } else if (summary.sotgWinners.length) {
+          const wNames = summary.sotgWinners.map(w => w.name).join(', ');
+          const firstW = summary.sotgWinners[0];
+          cards.push(`
+            <div class="p-3 rounded-xl bg-cream/85 border border-steel/55 space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-navy"><i class="fa-solid fa-handshake-angle mr-1 text-steel"></i> Espíritu SOTG</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy text-cream">Prom. ${escapeHtml(firstW.avg)}</span>
+              </div>
+              <div class="min-w-0 flex items-center gap-2">
+                ${summary.sotgWinners.length === 1
+                  ? renderTeamRowBtn(firstW, 'text-navy')
+                  : `<span class="text-xs font-extrabold text-navy truncate" title="${escapeHtml(wNames)}">${escapeHtml(wNames)}</span>`}
+              </div>
+              <p class="text-[10px] font-semibold text-navy/70">${firstW.count} eval. recibidas${summary.sotgWinners.length > 1 ? ' • Empate' : ''}</p>
+            </div>
+          `);
+        } else {
+          cards.push(`
+            <div class="p-3 rounded-xl bg-white border border-steel/35 space-y-1 min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-navy/70"><i class="fa-solid fa-handshake-angle mr-1 text-steel"></i> Espíritu SOTG</span>
+              <p class="text-xs font-bold text-navy/65">Sin evaluaciones</p>
+              <p class="text-[10px] text-navy/55">No se registraron puntajes SOTG.</p>
+            </div>
+          `);
+        }
+        podiumEl.innerHTML = cards.length ? cards.join('') : '<p class="text-xs text-navy/60 col-span-full">Sin equipos registrados en este torneo.</p>';
+      }
+
+      const kpisEl = document.getElementById('pubSummaryKpis');
+      if (kpisEl) {
+        const lastTileLabel = summary.sotgVisible && summary.overallSotgAvg !== '—' ? 'Promedio SOTG' : 'Jugadores';
+        const lastTileValue = summary.sotgVisible && summary.overallSotgAvg !== '—' ? summary.overallSotgAvg : summary.playersCount;
+        kpisEl.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/30 text-center">
+            <div class="text-[10px] font-bold uppercase text-navy/65">Equipos</div>
+            <div class="text-lg font-extrabold text-navy">${summary.teamsCount}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/30 text-center">
+            <div class="text-[10px] font-bold uppercase text-navy/65">Partidos Finalizados</div>
+            <div class="text-lg font-extrabold text-navy">${summary.matchesFinished} <span class="text-xs font-bold text-navy/55">/ ${summary.matchesTotal}</span></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/30 text-center">
+            <div class="text-[10px] font-bold uppercase text-navy/65">Goles Totales</div>
+            <div class="text-lg font-extrabold text-crimson">${summary.totalGoals} <span class="text-[10px] font-bold text-navy/60">(${summary.avgGoalsPerMatch}/pj)</span></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-cream/55 border border-steel/30 text-center">
+            <div class="text-[10px] font-bold uppercase text-navy/65">${lastTileLabel}</div>
+            <div class="text-lg font-extrabold text-navy">${escapeHtml(lastTileValue)}</div>
+          </div>
+        `;
+      }
+
+      const orderNote = document.getElementById('pubSummaryOrderNote');
+      if (orderNote) orderNote.classList.toggle('hidden', !summary.isManualOrder);
+
+      const sotgHeader = document.getElementById('pubSummarySotgColHeader');
+      if (sotgHeader) sotgHeader.classList.toggle('hidden', !summary.sotgVisible);
+
+      const tbody = document.getElementById('pubSummaryPlacesBody');
+      if (tbody) {
+        tbody.innerHTML = summary.rows.length ? summary.rows.map(r => `
+          <tr class="${r.place === 1 ? 'bg-cream/40' : 'hover:bg-cream/30'}">
+            <td class="py-2 px-2 text-center font-extrabold ${r.place <= 3 ? 'text-crimson' : 'text-navy'}">${r.place}°</td>
+            <td class="py-2 px-2 max-w-[180px] sm:max-w-[240px]">${renderClickableTeamName(r.name, r.color)}</td>
+            <td class="py-2 px-1.5 text-center font-bold text-steel">${escapeHtml(r.grupo)}</td>
+            <td class="py-2 px-1.5 text-center">${r.pj}</td>
+            <td class="py-2 px-1.5 text-center whitespace-nowrap text-navy/80">${r.pg}-${r.pe}-${r.pp}</td>
+            <td class="py-2 px-1.5 text-center whitespace-nowrap hidden sm:table-cell">${r.gf}-${r.gc}</td>
+            <td class="py-2 px-1.5 text-center font-bold whitespace-nowrap ${diffColorClass(r.dg)}">${formatGoalDiff(r.dg)}</td>
+            <td class="py-2 px-1.5 text-center font-extrabold text-crimson">${r.pts}</td>
+            ${summary.sotgVisible ? `<td class="py-2 px-2 text-center font-bold text-navy">${escapeHtml(r.sotgAvg)}</td>` : ''}
+          </tr>
+        `).join('') : `<tr><td colspan="${summary.sotgVisible ? 9 : 8}" class="py-3 px-2 text-center text-navy/60">Sin equipos registrados.</td></tr>`;
+      }
+
+      const leadersWrap = document.getElementById('pubSummaryLeadersWrap');
+      const leadersGrid = document.getElementById('pubSummaryLeadersGrid');
+      if (leadersWrap && leadersGrid) {
+        if (summary.leaders.enabled && summary.leaders.hasData) {
+          leadersWrap.classList.remove('hidden');
+          const renderLeaderBox = (title, iconClass, items, unit) => `
+            <div class="p-3 rounded-xl bg-cream/45 border border-steel/30 space-y-2 min-w-0">
+              <h4 class="text-[11px] font-extrabold uppercase text-navy flex items-center gap-1.5">
+                <i class="${iconClass} text-crimson"></i> ${title}
+              </h4>
+              <div class="space-y-1">
+                ${items.length ? items.map((it, idx) => `
+                  <div class="flex items-center justify-between gap-2 text-xs min-w-0">
+                    <span class="truncate"><strong class="text-navy/70 mr-1">${idx + 1}.</strong>${escapeHtml(it.name)} <span class="text-[10px] text-navy/55">(${escapeHtml(it.equipo)})</span></span>
+                    <span class="font-extrabold text-navy shrink-0">${it.value} <span class="text-[10px] font-semibold text-navy/55">${unit}</span></span>
+                  </div>
+                `).join('') : '<p class="text-[11px] text-navy/55">Sin registros.</p>'}
+              </div>
+            </div>
+          `;
+          const callahanHtml = summary.leaders.callahans.length
+            ? `<div class="sm:col-span-3 flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+                 <span class="font-extrabold uppercase text-navy/70 mr-1"><i class="fa-solid fa-bolt text-crimson mr-1"></i>Callahans:</span>
+                 ${summary.leaders.callahans.map(c => `<span class="px-2 py-0.5 rounded-full bg-navy text-cream font-bold">${escapeHtml(c.name)} (${escapeHtml(c.equipo)}) ×${c.value}</span>`).join('')}
+               </div>`
+            : '';
+          leadersGrid.innerHTML =
+            renderLeaderBox('Goleadores', 'fa-solid fa-bullseye', summary.leaders.goals, 'G') +
+            renderLeaderBox('Asistencias', 'fa-solid fa-hands-holding-circle', summary.leaders.assists, 'A') +
+            renderLeaderBox('Defensas', 'fa-solid fa-shield', summary.leaders.defenses, 'D') +
+            callahanHtml;
+        } else {
+          leadersWrap.classList.add('hidden');
+          leadersGrid.innerHTML = '';
+        }
+      }
+
+      const notesWrap = document.getElementById('pubSummaryNotesWrap');
+      const notesText = document.getElementById('pubSummaryNotesText');
+      if (notesWrap && notesText) {
+        const notes = String(summary.closure.notes || '').trim();
+        notesWrap.classList.toggle('hidden', !notes);
+        notesText.textContent = notes;
+      }
+    }
+
+    function renderAdminTournamentRegistry() {
+      const listEl = document.getElementById('adminTournamentRegistryList');
+      const badgeEl = document.getElementById('adminRegistryCountBadge');
+      if (!listEl) return;
+
+      const list = state.tournaments || [];
+      const activeId = String(getActiveConfig().id_torneo || '');
+      const finalizedCount = list.filter(t => isTournamentFinalized(t)).length;
+      if (badgeEl) {
+        badgeEl.textContent = `${list.length} ${list.length === 1 ? 'torneo' : 'torneos'} • ${finalizedCount} ${finalizedCount === 1 ? 'finalizado' : 'finalizados'}`;
+      }
+
+      if (!list.length) {
+        listEl.innerHTML = '<p class="text-xs text-navy/60 col-span-full">No hay torneos registrados aún.</p>';
+        return;
+      }
+
+      listEl.innerHTML = list.map(t => {
+        const tid = String(t.id_torneo || '');
+        const safeTid = escapeJsSingle(tid);
+        const isActive = tid === activeId;
+        const summary = buildTournamentSummaryData(tid);
+        const isFin = isTournamentFinalized(t);
+        const snap = summary.closure.snapshot || summary.compactSnapshot;
+        const championName = isFin
+          ? ((summary.rows[0] && summary.rows[0].name) || (snap && snap.champion) || '')
+          : '';
+        const sotgLeaderName = isFin && summary.sotgVisible
+          ? (summary.sotgWinners.length ? summary.sotgWinners.map(w => w.name).join(', ') : ((snap && snap.sotg_winner) || ''))
+          : '';
+        const statusBadge = isFin
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-crimson text-cream">FINALIZADO</span>`
+          : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">EN CURSO</span>`;
+        const activeBadge = isActive
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-navy text-cream">Activo</span>`
+          : '';
+        const logoResolved = (t.logo_torneo_url || '').trim() ? resolveImageUrls(t.logo_torneo_url) : null;
+        const logoHtml = logoResolved
+          ? `<img src="${escapeHtml(logoResolved.primary)}" data-fallback-src="${escapeHtml(logoResolved.fallback)}" referrerpolicy="no-referrer" alt="" class="w-full h-full object-contain p-0.5 bg-white" onerror="handleInlineBadgeError(this)" /><span class="hidden text-xs font-extrabold text-navy">${escapeHtml(getTeamInitials(t.nombre || 'UL'))}</span>`
+          : `<span class="text-xs font-extrabold text-navy">${escapeHtml(getTeamInitials(t.nombre || 'UL'))}</span>`;
+
+        return `
+          <div class="p-3.5 rounded-xl ${isActive ? 'bg-cream/65 border-2 border-navy/50' : 'bg-cream/35 border border-steel/40'} space-y-2.5 min-w-0">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white border border-steel/35 flex items-center justify-center overflow-hidden shrink-0">
+                ${logoHtml}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="text-sm font-extrabold text-navy truncate">${escapeHtml(t.nombre || 'Torneo')}</h4>
+                  ${statusBadge}
+                  ${activeBadge}
+                </div>
+                <p class="text-[11px] font-semibold text-navy/70 truncate">${escapeHtml(t.lugar || 'Sede por definir')} • ${escapeHtml(t.formato || 'Grupos + Eliminación')}</p>
+                <p class="text-[10px] font-semibold text-navy/60">
+                  ${summary.teamsCount} equipos • ${summary.matchesFinished}/${summary.matchesTotal} partidos finalizados${isFin && summary.closure.finalized_at ? ` • Cerrado: ${escapeHtml(formatClosureTimestamp(summary.closure.finalized_at))}` : ''}
+                </p>
+              </div>
+            </div>
+
+            ${championName || sotgLeaderName ? `
+              <div class="flex flex-wrap items-center gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-white/85 border border-steel/25">
+                ${championName ? `<span class="inline-flex items-center gap-1 font-bold text-navy">${renderTeamBadgeHtml(championName, null, 'w-4 h-4', tid)} <span class="text-navy/65">Campeón:</span> ${escapeHtml(championName)}</span>` : ''}
+                ${sotgLeaderName ? `<span class="inline-flex items-center gap-1 font-bold text-navy"><i class="fa-solid fa-handshake-angle text-steel"></i> <span class="text-navy/65">SOTG:</span> ${escapeHtml(sotgLeaderName)}</span>` : ''}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-steel/20 text-[11px]">
+              ${!isActive ? `<button type="button" onclick="switchTournament('${safeTid}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-cream text-navy border border-steel/40 font-bold">Abrir</button>` : ''}
+              ${isFin
+                ? `<button type="button" onclick="openTournamentSummaryView('${safeTid}')" class="px-2.5 py-1 rounded-lg bg-navy hover:bg-navy/90 text-cream font-bold"><i class="fa-solid fa-trophy mr-1"></i>Ver Resumen</button>
+                   <button type="button" onclick="openTournamentFinalizeModal('${safeTid}')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-steel/25 text-navy border border-steel/40 font-bold"><i class="fa-solid fa-pen-to-square mr-1 text-crimson"></i>Editar Resumen</button>
+                   <button type="button" onclick="reopenTournament('${safeTid}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-crimson border border-crimson/40 font-bold">Reabrir</button>`
+                : `<button type="button" onclick="openTournamentFinalizeModal('${safeTid}')" class="px-2.5 py-1 rounded-lg bg-crimson hover:bg-crimson/90 text-cream font-bold"><i class="fa-solid fa-flag-checkered mr-1"></i>Finalizar</button>`}
+              <button type="button" onclick="saveTournamentToRegistry('${safeTid}')" class="px-2.5 py-1 rounded-lg bg-steel/25 hover:bg-steel/40 text-navy border border-steel/40 font-bold ml-auto">
+                <i class="fa-solid fa-floppy-disk mr-1"></i>Guardar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openTournamentFinalizeModal(tournamentId = null) {
+      if (!isAdminSession()) return;
+      const targetId = String(tournamentId || getActiveConfig().id_torneo || '').trim();
+      if (!targetId) {
+        showToast('No hay torneo activo para finalizar.');
+        return;
+      }
+      const summary = buildTournamentSummaryData(targetId);
+      const { cfg, closure } = summary;
+      const alreadyFinalized = isTournamentFinalized(cfg);
+
+      finalizeModalTournamentId = targetId;
+      finalizeModalDraftOrder = summary.rows.map(r => r.name);
+
+      const modal = document.getElementById('tournamentFinalizeModal');
+      if (!modal) return;
+
+      document.getElementById('finalizeModalTitle').innerHTML = alreadyFinalized
+        ? '<i class="fa-solid fa-pen-to-square text-crimson"></i> Editar Resumen del Torneo'
+        : '<i class="fa-solid fa-flag-checkered text-crimson"></i> Finalizar Torneo';
+      document.getElementById('finalizeModalSubtitle').textContent = `${cfg.nombre || 'Torneo'} • ${cfg.lugar || 'Sede por definir'}`;
+
+      const warnEl = document.getElementById('finalizeModalMatchWarning');
+      if (warnEl) {
+        if (summary.matchesPending > 0) {
+          warnEl.className = 'p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold';
+          warnEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Hay ${summary.matchesPending} partido(s) pendiente(s) o en curso (${summary.matchesFinished}/${summary.matchesTotal} finalizados). Aun así puedes finalizar y guardar el resumen.`;
+        } else if (summary.matchesTotal > 0) {
+          warnEl.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold';
+          warnEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Todos los partidos están finalizados (${summary.matchesFinished}/${summary.matchesTotal}).`;
+        } else {
+          warnEl.className = 'p-2.5 rounded-xl bg-cream/70 border border-steel/40 text-navy text-xs font-semibold';
+          warnEl.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> No hay partidos registrados en este torneo.`;
+        }
+      }
+
+      const sotgWrap = document.getElementById('finalizeRevealSotgWrap');
+      const sotgCheck = document.getElementById('finalizeRevealSotgCheck');
+      if (sotgWrap && sotgCheck) {
+        const showSotgOpt = cfg.sotg_ocultar_activo === 'SI';
+        sotgWrap.classList.toggle('hidden', !showSotgOpt);
+        sotgCheck.checked = alreadyFinalized ? cfg.sotg_revelado === 'SI' : true;
+      }
+
+      const notesEl = document.getElementById('finalizeModalNotes');
+      if (notesEl) notesEl.value = closure.notes || '';
+
+      const reopenBtn = document.getElementById('btnModalReopenTournament');
+      if (reopenBtn) reopenBtn.classList.toggle('hidden', !alreadyFinalized);
+
+      const confirmBtn = document.getElementById('btnConfirmFinalizeTournament');
+      if (confirmBtn) {
+        confirmBtn.innerHTML = alreadyFinalized
+          ? '<i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Cambios'
+          : '<i class="fa-solid fa-flag-checkered mr-1"></i> Guardar y Finalizar';
+      }
+
+      renderFinalizeModalPlaces();
+      modal.classList.remove('hidden');
+    }
+
+    function closeTournamentFinalizeModal() {
+      const modal = document.getElementById('tournamentFinalizeModal');
+      if (modal) modal.classList.add('hidden');
+      finalizeModalTournamentId = '';
+      finalizeModalDraftOrder = [];
+    }
+
+    function renderFinalizeModalPlaces() {
+      const listEl = document.getElementById('finalizeModalPlacesList');
+      if (!listEl || !finalizeModalTournamentId) return;
+      const summary = buildTournamentSummaryData(finalizeModalTournamentId);
+      const rowMap = new Map(summary.rows.map(r => [r.name, r]));
+
+      if (!finalizeModalDraftOrder.length) {
+        listEl.innerHTML = '<p class="text-xs text-navy/60 p-2 rounded-lg bg-cream/40">No hay equipos registrados en este torneo.</p>';
+        return;
+      }
+
+      listEl.innerHTML = finalizeModalDraftOrder.map((name, idx) => {
+        const r = rowMap.get(name) || { name, color: '#0C324A', pj: 0, dg: 0, pts: 0 };
+        const isFirst = idx === 0;
+        const isLast = idx === finalizeModalDraftOrder.length - 1;
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-cream/45 border border-steel/35 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 text-center font-extrabold ${idx < 3 ? 'text-crimson' : 'text-navy'} shrink-0">${idx + 1}°</span>
+              ${renderTeamBadgeHtml(r.name, r.color, 'w-5 h-5', finalizeModalTournamentId)}
+              <span class="font-bold text-navy truncate">${escapeHtml(r.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[10px] font-semibold text-navy/70 hidden sm:inline">PJ ${r.pj} • DG ${formatGoalDiff(r.dg)} • ${r.pts} pts</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="moveFinalizePlace(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Subir posición"
+                  class="w-7 h-7 rounded-lg bg-white hover:bg-cream border border-steel/40 text-navy font-extrabold ${isFirst ? 'opacity-35 cursor-not-allowed' : ''}">↑</button>
+                <button type="button" onclick="moveFinalizePlace(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Bajar posición"
+                  class="w-7 h-7 rounded-lg bg-white hover:bg-cream border border-steel/40 text-navy font-extrabold ${isLast ? 'opacity-35 cursor-not-allowed' : ''}">↓</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function moveFinalizePlace(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= finalizeModalDraftOrder.length) return;
+      const arr = [...finalizeModalDraftOrder];
+      const tmp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = tmp;
+      finalizeModalDraftOrder = arr;
+      renderFinalizeModalPlaces();
+    }
+
+    function recalculateFinalizeModalPlaces() {
+      if (!finalizeModalTournamentId) return;
+      const { order } = computeAutoFinalPlaces(finalizeModalTournamentId);
+      finalizeModalDraftOrder = [...order];
+      renderFinalizeModalPlaces();
+      showToast('Actualizado: Posiciones recalculadas automáticamente.');
+    }
+
+    async function persistTournamentConfigUpdate(updatedCfg, toastOkMsg, toastOfflineMsg) {
+      if (!updatedCfg || !updatedCfg.id_torneo) return false;
+      state.tournaments = (state.tournaments || []).map(t =>
+        String(t.id_torneo) === String(updatedCfg.id_torneo) ? updatedCfg : t
+      );
+      configDirtyUntil = Date.now() + 20000;
+      saveState();
+      renderAll({ forceAdminForm: true });
+
+      if (!state.apiUrl) {
+        if (toastOkMsg) showToast(toastOkMsg);
+        return true;
+      }
+
+      activeWriteCount += 1;
+      setSyncStatus('saving');
+      try {
+        await postToSheet({
+          action: 'updateRow',
+          sheet: 'Config',
+          idColumn: 'id_torneo',
+          idValue: updatedCfg.id_torneo,
+          data: updatedCfg
+        });
+        configDirtyUntil = Date.now() + 8000;
+        if (activeWriteCount <= 1 && pendingMatchSaves.size === 0 && !captainTeamSaveTimer) {
+          setSyncStatus('synced');
+        }
+        if (toastOkMsg) showToast(toastOkMsg);
+        return true;
+      } catch (err) {
+        setSyncStatus('offline', 'Sin conexión (local)');
+        if (toastOfflineMsg || toastOkMsg) {
+          showToast(toastOfflineMsg || `${toastOkMsg} (local, sin conexión).`);
+        }
+        return false;
+      } finally {
+        activeWriteCount = Math.max(0, activeWriteCount - 1);
+      }
+    }
+
+    async function confirmSaveTournamentClosure() {
+      if (!finalizeModalTournamentId) return;
+      const targetId = finalizeModalTournamentId;
+      const data = getTournamentDataById(targetId);
+      const baseCfg = data.cfg;
+      if (!baseCfg || !baseCfg.id_torneo) return;
+
+      const wasFinalized = isTournamentFinalized(baseCfg);
+      const prevClosure = getTournamentClosure(baseCfg);
+      const { order: autoOrder } = computeAutoFinalPlaces(targetId);
+      const draftOrder = finalizeModalDraftOrder.length ? [...finalizeModalDraftOrder] : [...autoOrder];
+      const manualOrder = draftOrder.length !== autoOrder.length || draftOrder.some((name, i) => name !== autoOrder[i]);
+
+      const notesEl = document.getElementById('finalizeModalNotes');
+      const notes = notesEl ? String(notesEl.value || '').trim() : '';
+      const sotgCheck = document.getElementById('finalizeRevealSotgCheck');
+      const nextSotgRevealed = baseCfg.sotg_ocultar_activo === 'SI'
+        ? (sotgCheck && sotgCheck.checked ? 'SI' : 'NO')
+        : (baseCfg.sotg_revelado || 'NO');
+
+      const nowIso = new Date().toISOString();
+      const nextClosure = {
+        status: 'FINALIZADO',
+        finalized_at: prevClosure.finalized_at || nowIso,
+        updated_at: nowIso,
+        custom_places_order: manualOrder ? draftOrder : [],
+        manual_order: manualOrder,
+        notes,
+        snapshot: null
+      };
+
+      const tempCustomRules = {
+        ...(baseCfg.custom_rules || {}),
+        tournament_closure: nextClosure
+      };
+      const tempCfg = {
+        ...baseCfg,
+        sotg_revelado: nextSotgRevealed,
+        estado_torneo: 'FINALIZADO',
+        custom_rules: tempCustomRules,
+        custom_rules_json: JSON.stringify(tempCustomRules)
+      };
+
+      state.tournaments = (state.tournaments || []).map(t =>
+        String(t.id_torneo) === String(targetId) ? tempCfg : t
+      );
+      const summaryAfter = buildTournamentSummaryData(targetId);
+      nextClosure.snapshot = summaryAfter.compactSnapshot;
+
+      const finalCustomRules = {
+        ...tempCustomRules,
+        tournament_closure: nextClosure
+      };
+      const finalCfg = {
+        ...tempCfg,
+        custom_rules: finalCustomRules,
+        custom_rules_json: JSON.stringify(finalCustomRules)
+      };
+
+      closeTournamentFinalizeModal();
+
+      if (!wasFinalized) {
+        if (String(state.activeTournamentId) !== String(targetId)) {
+          switchTournament(targetId);
+        }
+        setRole('publico');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      const okMsg = wasFinalized
+        ? 'Actualizado: Resumen del torneo guardado.'
+        : 'Guardado: Torneo finalizado y almacenado en el registro.';
+      const offMsg = wasFinalized
+        ? 'Guardado localmente: Resumen del torneo actualizado.'
+        : 'Guardado localmente: Torneo finalizado (sin conexión).';
+      await persistTournamentConfigUpdate(finalCfg, okMsg, offMsg);
+    }
+
+    async function reopenTournament(tournamentId = null) {
+      if (!isAdminSession()) return;
+      const targetId = String(tournamentId || getActiveConfig().id_torneo || '').trim();
+      if (!targetId) return;
+      const { cfg } = getTournamentDataById(targetId);
+      if (!cfg || !cfg.id_torneo) return;
+
+      const prevClosure = getTournamentClosure(cfg);
+      const nextClosure = {
+        ...prevClosure,
+        status: 'ACTIVO',
+        updated_at: new Date().toISOString()
+      };
+      const nextCustomRules = {
+        ...(cfg.custom_rules || {}),
+        tournament_closure: nextClosure
+      };
+      const updatedCfg = {
+        ...cfg,
+        estado_torneo: 'ACTIVO',
+        custom_rules: nextCustomRules,
+        custom_rules_json: JSON.stringify(nextCustomRules)
+      };
+
+      if (finalizeModalTournamentId && String(finalizeModalTournamentId) === targetId) {
+        closeTournamentFinalizeModal();
+      }
+      await persistTournamentConfigUpdate(
+        updatedCfg,
+        'Actualizado: Torneo reabierto para edición.',
+        'Guardado localmente: Torneo reabierto (sin conexión).'
+      );
+    }
+
+    async function saveTournamentToRegistry(tournamentId = null) {
+      if (!isAdminSession()) return;
+      const targetId = String(tournamentId || getActiveConfig().id_torneo || '').trim();
+      if (!targetId) return;
+      const summary = buildTournamentSummaryData(targetId);
+      const { cfg, closure } = summary;
+      if (!cfg || !cfg.id_torneo) return;
+
+      const nextClosure = {
+        ...closure,
+        updated_at: new Date().toISOString(),
+        snapshot: summary.compactSnapshot
+      };
+      const nextCustomRules = {
+        ...(cfg.custom_rules || {}),
+        tournament_closure: nextClosure
+      };
+      const updatedCfg = {
+        ...cfg,
+        estado_torneo: nextClosure.status,
+        custom_rules: nextCustomRules,
+        custom_rules_json: JSON.stringify(nextCustomRules)
+      };
+      await persistTournamentConfigUpdate(
+        updatedCfg,
+        'Guardado: Torneo almacenado en el registro.',
+        'Guardado localmente: Torneo almacenado en el registro (sin conexión).'
+      );
+    }
+
+    function openTournamentSummaryView(tournamentId) {
+      const targetId = String(tournamentId || '').trim();
+      if (!targetId) return;
+      if (String(state.activeTournamentId) !== targetId) {
+        switchTournament(targetId);
+      }
+      setRole('publico');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function sendTournamentStatsToPlayerHub() {
+      const cfg = getActiveConfig();
+      const finishedMatches = getTournamentMatches().filter(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
+      const allRows = [];
+      finishedMatches.forEach(m => {
+        buildPlayerHubRowsForMatch(m).forEach(row => allRows.push(row));
+      });
+      if (!allRows.length) {
+        showToast('Sin estadísticas cerradas para enviar a PlayerHub.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSummarySendPlayerHub');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-wait');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1 text-steel"></i> Enviando...';
+      }
+      try {
+        const res = await enviarStatsCerradasAPlayerHub(allRows);
+        const added = Number(res?.added ?? res?.data?.added ?? 0) || 0;
+        const skipped = Number(res?.skipped ?? res?.data?.skipped ?? 0) || 0;
+        showToast(`PlayerHub (${cfg.nombre}): ${added} agregado(s), ${skipped} omitido(s).`);
+      } catch (err) {
+        console.warn('Error enviando resumen del torneo a PlayerHub:', err);
+        showToast('No se pudo enviar a PlayerHub. Puedes reintentar más tarde.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-wait');
+          btn.innerHTML = prevHtml || '<i class="fa-solid fa-paper-plane mr-1 text-steel"></i> Enviar a PlayerHub';
+        }
+      }
     }
 
     async function toggleAdminRevealSotg() {
@@ -6431,6 +7603,7 @@
       const semiFmtVal = String(getVal('cfgSemiFormat', c.custom_rules?.semi_format || '')).trim();
       const finalFmtVal = String(getVal('cfgFinalFormat', c.custom_rules?.final_format || '')).trim();
 
+      const closureObj = getTournamentClosure(c);
       const customRulesObj = {
         groups_count: groupsCountVal,
         qualifiers_per_group: qualifiersVal,
@@ -6439,7 +7612,8 @@
         quarter_format: quarterFmtVal,
         semi_format: semiFmtVal,
         final_format: finalFmtVal,
-        bracket_columns: getDraftBracketColumnsFromForm()
+        bracket_columns: getDraftBracketColumnsFromForm(),
+        tournament_closure: closureObj
       };
 
       const rawNombre = String(getVal('cfgNombre', c.nombre)).trim();
@@ -6472,6 +7646,7 @@
         sotg_ocultar_activo: sotgHideActive,
         sotg_umbral_partidos: Math.max(1, Number(getVal('cfgSotgHideThreshold', c.sotg_umbral_partidos)) || 3),
         sotg_revelado: sotgHideActive === 'SI' ? (c.sotg_revelado || 'NO') : 'NO',
+        estado_torneo: closureObj.status,
         ranking_criteria: String(getVal('cfgRankingCriteria', c.ranking_criteria || '')).trim() || c.ranking_criteria,
         groups_count: groupsCountVal,
         qualifiers_per_group: qualifiersVal,
@@ -7677,8 +8852,15 @@
                 (c.custom_rules && Array.isArray(c.custom_rules.bracket_columns)) ||
                 (c.custom_rules_json && String(c.custom_rules_json).includes('bracket_columns'))
               );
+              const remoteHasClosure = Boolean(
+                (c.custom_rules && c.custom_rules.tournament_closure) ||
+                (c.custom_rules_json && String(c.custom_rules_json).includes('tournament_closure'))
+              );
               const localCols = existingLocal && existingLocal.custom_rules && Array.isArray(existingLocal.custom_rules.bracket_columns)
                 ? existingLocal.custom_rules.bracket_columns
+                : null;
+              const localClosure = existingLocal && existingLocal.custom_rules && existingLocal.custom_rules.tournament_closure
+                ? existingLocal.custom_rules.tournament_closure
                 : null;
               const sameGroupConfig = Boolean(
                 existingLocal && existingLocal.custom_rules &&
@@ -7687,11 +8869,15 @@
               );
               const localHasQuarters = Boolean(localCols && localCols.some(col => col.key === 'cuartos'));
               const normHasQuarters = shouldIncludeQuarters(norm.custom_rules.groups_count, norm.custom_rules.qualifiers_per_group, norm.custom_rules.post_group_phases);
+              const mergedClosure = !remoteHasClosure && localClosure
+                ? normalizeTournamentClosure(localClosure, existingLocal.estado_torneo)
+                : normalizeTournamentClosure(norm.custom_rules.tournament_closure, norm.estado_torneo);
               const mergedCustomRules = {
                 ...norm.custom_rules,
                 ...(!remoteHasBracketCols && localCols && sameGroupConfig && localHasQuarters === normHasQuarters
                   ? { bracket_columns: localCols }
-                  : {})
+                  : {}),
+                tournament_closure: mergedClosure
               };
 
               return {
@@ -7705,6 +8891,7 @@
                     : norm.custom_block_pauses,
                   sotg_revelado: c.sotg_revelado ? norm.sotg_revelado : (existingLocal.sotg_revelado || norm.sotg_revelado)
                 } : {}),
+                estado_torneo: mergedClosure.status,
                 custom_rules: mergedCustomRules,
                 custom_rules_json: JSON.stringify(mergedCustomRules),
                 hora_inicio: startVal,
