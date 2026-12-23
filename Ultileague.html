@@ -866,7 +866,12 @@
                 <span id="capAgreeLabelB">De acuerdo Capitán Equipo B</span>
               </label>
             </div>
-            <div class="flex justify-end">
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button type="button" id="btnSendToPlayerHub" onclick="retrySendMatchToPlayerHub()"
+                class="bg-white hover:bg-cream text-navy border border-steel/50 font-bold text-xs px-3.5 py-2 rounded-xl transition w-full sm:w-auto inline-flex items-center justify-center gap-1.5"
+                title="Enviar o reintentar estadísticas cerradas hacia PlayerHub">
+                <i class="fa-solid fa-paper-plane text-steel"></i> Enviar a PlayerHub
+              </button>
               <button type="button" id="btnFinalSubmitMatch" onclick="submitFinalMatchAgreement()" disabled
                 class="bg-crimson text-cream font-bold text-xs px-4 py-2 rounded-xl opacity-45 cursor-not-allowed transition w-full sm:w-auto">
                 Enviar Cierre Definitivo del Partido
@@ -1274,6 +1279,7 @@
   </main>
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
+    const PLAYERHUB_EXEC_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
     const STORAGE_KEY = 'ultileague_state_sheet_only_v8';
     const CAPTAIN_CARDS = ['capSchedule', 'capStandings', 'capInscription', 'capRoster', 'capSotg'];
     const DEFAULT_RANKING_CRITERIA = 'Puntos, Ganador entre ellos, Diferencia de goles, Goles a favor, Espíritu SOTG';
@@ -4943,6 +4949,193 @@
       }
     }
 
+    function slugifyPlayerHubKey(val) {
+      return String(val ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+    }
+
+    function getMatchDateYmd(match) {
+      const candidates = [match && match.fecha_partido, match && match.fecha_jornada];
+      for (const raw of candidates) {
+        const m = String(raw || '').match(/(\d{4}-\d{2}-\d{2})/);
+        if (m) return m[1];
+      }
+      const now = new Date();
+      const y = now.getFullYear();
+      const mo = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${mo}-${d}`;
+    }
+
+    function getTeamSotgForMatch(match, teamName) {
+      const cleanTeam = String(teamName || '').trim().toLowerCase();
+      if (!cleanTeam || !match) return '';
+      const evals = Array.isArray(match.sotg_evaluaciones) ? match.sotg_evaluaciones : [];
+      const received = evals.filter(ev =>
+        ev &&
+        String(ev.target_team || '').trim().toLowerCase() === cleanTeam &&
+        ev.score !== undefined && ev.score !== null && ev.score !== '' &&
+        !isNaN(Number(ev.score))
+      );
+      if (!received.length) return '';
+      const avg = received.reduce((sum, ev) => sum + Number(ev.score), 0) / received.length;
+      return received.length === 1 ? Number(received[0].score) : Number(avg.toFixed(1));
+    }
+
+    function buildPlayerHubRowsForMatch(match) {
+      if (!match || !match.id_partido) return [];
+      const cfg = getActiveConfig();
+      const matchId = String(match.id_partido || '').trim();
+      const teamA = String(match.equipo_a || '').trim();
+      const teamB = String(match.equipo_b || '').trim();
+      const fechaPartido = getMatchDateYmd(match);
+      const faseTemporada = getCleanMatchContextLabel(match);
+      const ptsJugados = (Number(match.goles_a) || 0) + (Number(match.goles_b) || 0);
+      const allowedKinds = new Set(['GOL', 'ASISTENCIA', 'DEFENSA', 'CALLAHAN']);
+
+      const entryMap = new Map();
+      const getRival = (team) => {
+        const tl = String(team || '').trim().toLowerCase();
+        if (teamA && tl === teamA.toLowerCase()) return teamB;
+        if (teamB && tl === teamB.toLowerCase()) return teamA;
+        return '';
+      };
+
+      const ensureEntry = (team, nombreJugador, jugadorId = '', numero = '') => {
+        const cleanTeam = String(team || '').trim();
+        const cleanName = String(nombreJugador || '').trim();
+        if (!cleanName) return null;
+        const key = `${cleanTeam.toLowerCase()}::${cleanName.toLowerCase()}`;
+        if (!entryMap.has(key)) {
+          entryMap.set(key, {
+            jugador_id: String(jugadorId || '').trim(),
+            nombre_jugador: cleanName,
+            numero: String(numero || '').trim(),
+            equipo: cleanTeam,
+            rival: getRival(cleanTeam),
+            goles: 0,
+            asistencias: 0,
+            defensas: 0,
+            callahans: 0
+          });
+        } else if (jugadorId && !entryMap.get(key).jugador_id) {
+          entryMap.get(key).jugador_id = String(jugadorId).trim();
+        }
+        return entryMap.get(key);
+      };
+
+      [teamA, teamB].forEach(team => {
+        if (!team) return;
+        getPlayersForTeamName(team).forEach(pl => {
+          ensureEntry(team, pl.nombre, pl.id_jugador || '', pl.numero || '');
+        });
+      });
+
+      (state.eventos || []).forEach(ev => {
+        if (String(ev.id_partido) !== matchId) return;
+        const kind = String(ev.kind || '').trim().toUpperCase();
+        if (!allowedKinds.has(kind)) return;
+        const evTeam = String(ev.equipo || '').trim();
+        const rawPlayer = String(ev.player || '').trim();
+        if (!rawPlayer || (evTeam && rawPlayer.toLowerCase() === evTeam.toLowerCase())) return;
+
+        const tagMatch = rawPlayer.match(/^(.*?)\s*\(#([^)]*)\)\s*$/);
+        const cleanName = (tagMatch ? tagMatch[1] : rawPlayer).trim();
+        const evNum = tagMatch ? String(tagMatch[2] || '').trim() : '';
+        const entry = ensureEntry(evTeam, cleanName, '', evNum);
+        if (!entry) return;
+
+        if (kind === 'GOL') {
+          entry.goles += 1;
+        } else if (kind === 'ASISTENCIA') {
+          entry.asistencias += 1;
+        } else if (kind === 'DEFENSA') {
+          entry.defensas += 1;
+        } else if (kind === 'CALLAHAN') {
+          entry.goles += 1;
+          entry.asistencias += 1;
+          entry.defensas += 1;
+          entry.callahans += 1;
+        }
+      });
+
+      const matchSlug = slugifyPlayerHubKey(matchId) || 'match';
+      const idTorneo = String(match.id_torneo || cfg.id_torneo || '');
+      const nombreTorneo = String(cfg.nombre || '');
+
+      return Array.from(entryMap.values()).map(entry => {
+        const playerKey = slugifyPlayerHubKey(entry.jugador_id || `${entry.equipo}_${entry.nombre_jugador}`) || 'jugador';
+        return {
+          registro_id: `UL-${matchSlug}-${playerKey}`,
+          jugador_id: entry.jugador_id || '',
+          nombre_jugador: entry.nombre_jugador,
+          id_torneo: idTorneo,
+          nombre_torneo: nombreTorneo,
+          fecha_partido: fechaPartido,
+          equipo: entry.equipo,
+          rival: entry.rival,
+          fase_temporada: faseTemporada,
+          goles: entry.goles,
+          asistencias: entry.asistencias,
+          defensas: entry.defensas,
+          callahans: entry.callahans,
+          sotg_equipo: getTeamSotgForMatch(match, entry.equipo),
+          pts_jugados: ptsJugados
+        };
+      });
+    }
+
+    async function syncMatchStatsToPlayerHub(match, { isManual = false } = {}) {
+      try {
+        const rows = buildPlayerHubRowsForMatch(match);
+        if (!rows.length) {
+          if (isManual) showToast('Sin jugadores registrados para enviar a PlayerHub en este partido.');
+          return { ok: true, empty: true, added: 0, skipped: 0 };
+        }
+        const res = await enviarStatsCerradasAPlayerHub(rows);
+        const added = Number(res?.added ?? res?.data?.added ?? 0) || 0;
+        const skipped = Number(res?.skipped ?? res?.data?.skipped ?? 0) || 0;
+        if (isManual) {
+          showToast(`PlayerHub: ${added} agregado(s), ${skipped} omitido(s).`);
+        }
+        return { ok: true, added, skipped };
+      } catch (err) {
+        console.warn('Error enviando estadísticas a PlayerHub:', err);
+        if (isManual) {
+          showToast('No se pudo enviar a PlayerHub. Puedes reintentar con el botón "Enviar a PlayerHub".');
+        }
+        return { ok: false, error: err };
+      }
+    }
+
+    async function retrySendMatchToPlayerHub() {
+      const m = getSelectedMatch();
+      if (!m || String(m.estado || '').toUpperCase() !== 'FINALIZADO') {
+        showToast('Finaliza el partido antes de enviar estadísticas a PlayerHub.');
+        return;
+      }
+      const btn = document.getElementById('btnSendToPlayerHub');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-wait');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-steel"></i> Enviando...';
+      }
+      try {
+        await syncMatchStatsToPlayerHub(m, { isManual: true });
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-wait');
+          btn.innerHTML = prevHtml || '<i class="fa-solid fa-paper-plane text-steel"></i> Enviar a PlayerHub';
+        }
+      }
+    }
+
     async function submitFinalMatchAgreement() {
       const m = getSelectedMatch();
       if (!m || !(m.agree_a && m.agree_b)) return;
@@ -4955,7 +5148,22 @@
       await resolveAndFillKnockoutBrackets(true);
       renderAll();
       await queueMatchAutoSave(m.id_partido, true, 'Guardado: Partido cerrado');
-      showToast('Guardado: Partido validado y cerrado.');
+
+      let phRes = null;
+      try {
+        phRes = await syncMatchStatsToPlayerHub(m, { isManual: false });
+      } catch (err) {
+        console.warn('Error inesperado enviando estadísticas a PlayerHub:', err);
+        phRes = { ok: false, error: err };
+      }
+
+      if (phRes && phRes.ok && !phRes.empty) {
+        showToast(`Guardado: Partido cerrado • PlayerHub (${phRes.added} agregado(s), ${phRes.skipped} omitido(s)).`);
+      } else if (phRes && phRes.ok === false) {
+        showToast('Guardado: Partido cerrado. Falló envío a PlayerHub (puedes reintentar).');
+      } else {
+        showToast('Guardado: Partido validado y cerrado.');
+      }
     }
 
     function renderScorerView() {
@@ -7394,6 +7602,23 @@
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
+    }
+
+    async function enviarStatsCerradasAPlayerHub(rows) {
+      if (!Array.isArray(rows) || !rows.length) {
+        return { ok: true, added: 0, skipped: 0, empty: true };
+      }
+      const res = await fetch(PLAYERHUB_EXEC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'addStatsBatch', rows })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && json.ok === false) {
+        throw new Error(json.error || 'Error al registrar en PlayerHub');
+      }
+      return json || { ok: true, added: rows.length, skipped: 0 };
     }
 
     async function syncQuietly(showFeedback = false) {
