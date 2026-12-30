@@ -121,6 +121,11 @@
             class="bg-steel hover:bg-steel/80 text-navy font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition">
             <i class="fa-solid fa-stopwatch mr-1"></i> Link Planillero
           </button>
+          <a id="headerPlayerHubLink" href="https://fechidiv.cloud.run/?tab=playerhub" target="_blank" rel="noopener"
+            title="Ver estadísticas y trayectoria en PlayerHub / FECHIDIV"
+            class="bg-navy/70 hover:bg-crimson text-cream border border-steel/40 font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
+            <i class="fa-solid fa-id-badge text-steel"></i> PlayerHub
+          </a>
         </div>
       </div>
     </div>
@@ -1425,17 +1430,48 @@
         <div id="adminMatchDatesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
 
-      <div id="adminFutureClubCard" class="hidden bg-white/95 rounded-2xl p-5 shadow-sm border-2 border-dashed border-steel/60">
+      <div id="adminFutureClubCard" class="hidden bg-white/95 rounded-2xl p-5 shadow-sm border border-steel/50 space-y-4">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-navy text-cream">
-            Administrador • Próxima Etapa
+            Administrador • Integración Opcional
           </span>
           <h3 class="text-base font-extrabold text-navy mt-1">
-            <i class="fa-solid fa-building-shield text-crimson mr-1.5"></i> Módulo Futuro: Gestión y Control de Clubes
+            <i class="fa-solid fa-building-shield text-crimson mr-1.5"></i> Conectar con Portal FECHIDIV (Opcional)
           </h3>
           <p class="text-xs text-navy/75 mt-0.5">
-            Permite agrupar múltiples equipos bajo un mismo club, administrar plantillas anuales y consolidar estadísticas históricas.
+            Importa el roster oficial aprobado por los clubes (con ID real de cada jugador) y sincroniza automáticamente marcadores y estadísticas cerradas hacia FECHIDIV / PlayerHub.
           </p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label for="fechidivUrlInput" class="block font-bold text-navy/75 mb-1">URL Portal FECHIDIV</label>
+            <input type="url" id="fechidivUrlInput" placeholder="https://fechidiv.cloud.run"
+              class="w-full rounded-xl border border-steel/50 bg-cream/35 px-3 py-2 text-navy font-semibold" />
+          </div>
+          <div>
+            <label for="fechidivTournamentIdInput" class="block font-bold text-navy/75 mb-1">ID Torneo FECHIDIV</label>
+            <input type="text" id="fechidivTournamentIdInput" placeholder="Ej. TOR-2026-01"
+              class="w-full rounded-xl border border-steel/50 bg-cream/35 text-navy font-semibold" />
+          </div>
+          <div>
+            <label for="fechidivTokenInput" class="block font-bold text-navy/75 mb-1">Token de Sincronización</label>
+            <input type="password" id="fechidivTokenInput" placeholder="Pega el token generado en FECHIDIV"
+              class="w-full rounded-xl border border-steel/50 bg-cream/35 text-navy font-semibold" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="saveFechidivConnectionConfig()"
+            class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy/90 text-cream text-xs font-bold transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Conexión
+          </button>
+          <button type="button" id="btnImportFechidivRoster" onclick="importApprovedRosterFromFechidiv()"
+            class="px-3.5 py-2 rounded-xl bg-crimson hover:bg-red-700 text-cream text-xs font-bold transition">
+            <i class="fa-solid fa-users-line mr-1"></i> Importar Roster Aprobado desde FECHIDIV
+          </button>
+          <a id="adminOpenFechidivLink" href="https://fechidiv.cloud.run/?tab=playerhub" target="_blank" rel="noopener"
+            class="px-3.5 py-2 rounded-xl bg-cream hover:bg-steel/25 text-navy border border-steel/40 text-xs font-bold transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square text-steel"></i> Abrir FECHIDIV / PlayerHub
+          </a>
         </div>
       </div>
     </section>
@@ -1444,6 +1480,8 @@
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxxfl8GW5iJLr03kyk4SPbvQJ2w-hqSWoMT3Oo__Ovu8cQ2DWgwRfwvsB73lXKSGYPk/exec';
     const PLAYERHUB_EXEC_URL = 'https://script.google.com/macros/s/AKfycbx9NsdcyjahL18KnBBe3S0sAeSQw_tLZgnhQJlWWj4VnVcs2yzfBZsKvnKuWp19y1wY/exec';
+    const FECHIDIV_APP_URL = 'https://fechidiv.cloud.run';
+    const PLAYERHUB_APP_URL = 'https://fechidiv.cloud.run/?tab=playerhub';
     const STORAGE_KEY = 'ultileague_state_sheet_only_v8';
     const CAPTAIN_CARDS = ['capSchedule', 'capStandings', 'capInscription', 'capRoster', 'capSotg'];
     const DEFAULT_RANKING_CRITERIA = 'Puntos, Ganador entre ellos, Diferencia de goles, Goles a favor, Espíritu SOTG';
@@ -3000,6 +3038,7 @@
       renderAdminMatchDates();
       applyCollapsedCardsUI();
       updateRoleLinksInputs();
+      updateFechidivLinksAndInputs();
     }
 
     function renderStandings() {
@@ -4018,11 +4057,14 @@
       const cfg = getActiveConfig();
       const finishedMatches = getTournamentMatches().filter(m => String(m.estado || '').toUpperCase() === 'FINALIZADO');
       const allRows = [];
+      const matchRows = [];
       finishedMatches.forEach(m => {
         buildPlayerHubRowsForMatch(m).forEach(row => allRows.push(row));
+        const mRow = buildMatchResultRowForPlayerHub(m);
+        if (mRow) matchRows.push(mRow);
       });
-      if (!allRows.length) {
-        showToast('Sin estadísticas cerradas para enviar a PlayerHub.');
+      if (!allRows.length && !matchRows.length) {
+        showToast('Sin estadísticas ni partidos cerrados para enviar a PlayerHub.');
         return;
       }
 
@@ -4034,10 +4076,21 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1 text-steel"></i> Enviando...';
       }
       try {
-        const res = await enviarStatsCerradasAPlayerHub(allRows);
-        const added = Number(res?.added ?? res?.data?.added ?? 0) || 0;
-        const skipped = Number(res?.skipped ?? res?.data?.skipped ?? 0) || 0;
-        showToast(`PlayerHub (${cfg.nombre}): ${added} agregado(s), ${skipped} omitido(s).`);
+        const [statsRes, matchesRes, fechiRes] = await Promise.allSettled([
+          enviarStatsCerradasAPlayerHub(allRows),
+          enviarMarcadoresAPlayerHub(matchRows),
+          syncToFechidivPortal(cfg.id_torneo, matchRows, allRows)
+        ]);
+        const sAdded = statsRes.status === 'fulfilled' ? (Number(statsRes.value?.added ?? statsRes.value?.data?.added ?? 0) || 0) : 0;
+        const sSkipped = statsRes.status === 'fulfilled' ? (Number(statsRes.value?.skipped ?? statsRes.value?.data?.skipped ?? 0) || 0) : 0;
+        const mAdded = matchesRes.status === 'fulfilled' ? (Number(matchesRes.value?.added ?? matchesRes.value?.data?.added ?? 0) || 0) : 0;
+        const fNote = fechiRes.status === 'fulfilled' && fechiRes.value && !fechiRes.value.disabled
+          ? ` • FECHIDIV: ${fechiRes.value.added || 0} nuevo(s)`
+          : '';
+        if (statsRes.status === 'rejected' && matchesRes.status === 'rejected') {
+          throw statsRes.reason || matchesRes.reason;
+        }
+        showToast(`PlayerHub (${cfg.nombre}): ${sAdded} stat(s), ${mAdded} partido(s) agregado(s), ${sSkipped} omitido(s)${fNote}.`);
       } catch (err) {
         console.warn('Error enviando resumen del torneo a PlayerHub:', err);
         showToast('No se pudo enviar a PlayerHub. Puedes reintentar más tarde.');
@@ -6261,20 +6314,57 @@
       });
     }
 
+    function buildMatchResultRowForPlayerHub(match) {
+      if (!match || !match.id_partido) return null;
+      const cfg = getActiveConfig();
+      const idTorneo = String(match.id_torneo || cfg.id_torneo || '').trim();
+      const idPartido = String(match.id_partido || '').trim();
+      const matchSlug = slugifyPlayerHubKey(idPartido) || 'match';
+      const torneoSlug = slugifyPlayerHubKey(idTorneo) || 'torneo';
+      return {
+        partido_id: `PAR-${torneoSlug}-${matchSlug}`,
+        id_torneo: idTorneo,
+        nombre_torneo: String(cfg.nombre || '').trim(),
+        fecha_partido: getMatchDateYmd(match),
+        fase_temporada: getCleanMatchContextLabel(match),
+        equipo_a: String(match.equipo_a || '').trim(),
+        goles_a: Number(match.goles_a) || 0,
+        equipo_b: String(match.equipo_b || '').trim(),
+        goles_b: Number(match.goles_b) || 0,
+        estado: 'Finalizado',
+        cancha: String(match.cancha || '').trim(),
+        url_ultileague: `https://ulti99.github.io/Ultileague/Ultileague?torneo=${encodeURIComponent(idTorneo)}&rol=publico&bloqueado=1`
+      };
+    }
+
     async function syncMatchStatsToPlayerHub(match, { isManual = false } = {}) {
       try {
         const rows = buildPlayerHubRowsForMatch(match);
-        if (!rows.length) {
-          if (isManual) showToast('Sin jugadores registrados para enviar a PlayerHub en este partido.');
+        const matchRow = buildMatchResultRowForPlayerHub(match);
+        const matchRows = matchRow ? [matchRow] : [];
+        if (!rows.length && !matchRows.length) {
+          if (isManual) showToast('Sin jugadores ni marcador registrados para enviar a PlayerHub.');
           return { ok: true, empty: true, added: 0, skipped: 0 };
         }
-        const res = await enviarStatsCerradasAPlayerHub(rows);
-        const added = Number(res?.added ?? res?.data?.added ?? 0) || 0;
-        const skipped = Number(res?.skipped ?? res?.data?.skipped ?? 0) || 0;
-        if (isManual) {
-          showToast(`PlayerHub: ${added} agregado(s), ${skipped} omitido(s).`);
+        const cfg = getActiveConfig();
+        const [statsRes, matchesRes, fechiRes] = await Promise.allSettled([
+          enviarStatsCerradasAPlayerHub(rows),
+          enviarMarcadoresAPlayerHub(matchRows),
+          syncToFechidivPortal(cfg.id_torneo, matchRows, rows)
+        ]);
+        const added = statsRes.status === 'fulfilled' ? (Number(statsRes.value?.added ?? statsRes.value?.data?.added ?? 0) || 0) : 0;
+        const skipped = statsRes.status === 'fulfilled' ? (Number(statsRes.value?.skipped ?? statsRes.value?.data?.skipped ?? 0) || 0) : 0;
+        const mAdded = matchesRes.status === 'fulfilled' ? (Number(matchesRes.value?.added ?? matchesRes.value?.data?.added ?? 0) || 0) : 0;
+        if (statsRes.status === 'rejected' && matchesRes.status === 'rejected') {
+          throw statsRes.reason || matchesRes.reason;
         }
-        return { ok: true, added, skipped };
+        const fNote = fechiRes.status === 'fulfilled' && fechiRes.value && !fechiRes.value.disabled
+          ? ` • FECHIDIV: ${fechiRes.value.added || 0} nuevo(s)`
+          : '';
+        if (isManual) {
+          showToast(`PlayerHub: ${added} stat(s), ${mAdded} partido(s) agregado(s), ${skipped} omitido(s)${fNote}.`);
+        }
+        return { ok: true, added, skipped, matchesAdded: mAdded };
       } catch (err) {
         console.warn('Error enviando estadísticas a PlayerHub:', err);
         if (isManual) {
@@ -8794,6 +8884,217 @@
         throw new Error(json.error || 'Error al registrar en PlayerHub');
       }
       return json || { ok: true, added: rows.length, skipped: 0 };
+    }
+
+    async function enviarMarcadoresAPlayerHub(rows) {
+      if (!Array.isArray(rows) || !rows.length) {
+        return { ok: true, added: 0, skipped: 0, empty: true };
+      }
+      const res = await fetch(PLAYERHUB_EXEC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'addMatchResultsBatch', rows })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && json.ok === false) {
+        throw new Error(json.error || 'Error al registrar marcadores en PlayerHub');
+      }
+      return json || { ok: true, added: rows.length, skipped: 0 };
+    }
+
+    function getFechidivConfig() {
+      const cfg = getActiveConfig();
+      const raw = (cfg && cfg.custom_rules && cfg.custom_rules.fechidiv) || {};
+      return {
+        url: String(raw.url || FECHIDIV_APP_URL).trim().replace(/\/+$/, ''),
+        tournamentId: String(raw.tournamentId || cfg.id_torneo || '').trim(),
+        token: String(raw.token || '').trim()
+      };
+    }
+
+    function updateFechidivLinksAndInputs() {
+      const cfg = getActiveConfig();
+      const fc = getFechidivConfig();
+      const baseUrl = fc.url || FECHIDIV_APP_URL;
+      const tid = encodeURIComponent(cfg.id_torneo || fc.tournamentId || '');
+      const phHref = tid ? `${baseUrl}/?tab=playerhub&torneo=${tid}` : `${baseUrl}/?tab=playerhub`;
+
+      const headerLink = document.getElementById('headerPlayerHubLink');
+      if (headerLink) headerLink.href = phHref;
+      const adminLink = document.getElementById('adminOpenFechidivLink');
+      if (adminLink) adminLink.href = phHref;
+
+      const activeEl = document.activeElement;
+      const urlInput = document.getElementById('fechidivUrlInput');
+      const tidInput = document.getElementById('fechidivTournamentIdInput');
+      const tokInput = document.getElementById('fechidivTokenInput');
+      if (urlInput && activeEl !== urlInput) urlInput.value = fc.url || FECHIDIV_APP_URL;
+      if (tidInput && activeEl !== tidInput) tidInput.value = fc.tournamentId || '';
+      if (tokInput && activeEl !== tokInput) tokInput.value = fc.token || '';
+    }
+
+    function saveFechidivConnectionConfig() {
+      const cfg = getActiveConfig();
+      if (!cfg || !cfg.id_torneo) {
+        showToast('Selecciona o crea un torneo primero.');
+        return;
+      }
+      const url = String(document.getElementById('fechidivUrlInput')?.value || FECHIDIV_APP_URL).trim().replace(/\/+$/, '');
+      const tournamentId = String(document.getElementById('fechidivTournamentIdInput')?.value || cfg.id_torneo).trim();
+      const token = String(document.getElementById('fechidivTokenInput')?.value || '').trim();
+
+      cfg.custom_rules = cfg.custom_rules || {};
+      cfg.custom_rules.fechidiv = { url, tournamentId, token };
+      cfg.custom_rules_json = JSON.stringify(cfg.custom_rules);
+      saveState();
+      if (typeof queueConfigAutoSave === 'function') queueConfigAutoSave(true);
+      updateFechidivLinksAndInputs();
+      showToast('Guardado: Conexión con Portal FECHIDIV.');
+    }
+
+    async function syncToFechidivPortal(tournamentId, matches, stats) {
+      const fc = getFechidivConfig();
+      if (!fc.token || !fc.url) {
+        return { ok: true, disabled: true, added: 0, skipped: 0 };
+      }
+      const res = await fetch(`${fc.url}/api/ultileague/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          token: fc.token,
+          tournamentId: fc.tournamentId || tournamentId,
+          matches: Array.isArray(matches) ? matches : [],
+          stats: Array.isArray(stats) ? stats : []
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && json.ok === false) {
+        throw new Error(json.error || 'Error al sincronizar con FECHIDIV');
+      }
+      return json || { ok: true, added: 0, skipped: 0 };
+    }
+
+    async function importApprovedRosterFromFechidiv() {
+      const cfg = getActiveConfig();
+      if (!cfg || !cfg.id_torneo) {
+        showToast('Selecciona o crea un torneo primero.');
+        return;
+      }
+      const saved = getFechidivConfig();
+      const url = String(document.getElementById('fechidivUrlInput')?.value || saved.url || FECHIDIV_APP_URL).trim().replace(/\/+$/, '');
+      const tid = String(document.getElementById('fechidivTournamentIdInput')?.value || saved.tournamentId || cfg.id_torneo).trim();
+      const token = String(document.getElementById('fechidivTokenInput')?.value || saved.token || '').trim();
+      if (!url || !tid || !token) {
+        showToast('Completa URL, ID Torneo FECHIDIV y Token de Sincronización.');
+        return;
+      }
+
+      const btn = document.getElementById('btnImportFechidivRoster');
+      const prevHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-wait');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Importando...';
+      }
+
+      try {
+        const res = await fetch(`${url}/api/ultileague/tournaments/${encodeURIComponent(tid)}/roster?token=${encodeURIComponent(token)}`);
+        const json = await res.json();
+        if (!res.ok || !json || json.ok === false) {
+          throw new Error(json?.error || `HTTP ${res.status}`);
+        }
+
+        const remoteTeams = Array.isArray(json.teams) ? json.teams : [];
+        const remotePlayers = Array.isArray(json.players) ? json.players : [];
+        let addedTeams = 0;
+
+        for (const rt of remoteTeams) {
+          const teamName = String(rt.nombre_equipo || '').trim();
+          if (!teamName) continue;
+          const exists = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim().toLowerCase() === teamName.toLowerCase());
+          if (exists) continue;
+          let nuevoEquipo = {
+            id_equipo: '',
+            id_torneo: cfg.id_torneo,
+            nombre_torneo: cfg.nombre,
+            logo_equipo_url: rt.logo_equipo_url || '',
+            nombre_equipo: teamName,
+            grupo: 'A',
+            capitan: '',
+            capitan_juego: '',
+            capitan_espiritu: '',
+            pin_capitan: '',
+            contacto: '',
+            color_camiseta: rt.color_camiseta || '#0C324A',
+            torneos_jugados: 1,
+            titulos: 0
+          };
+          if (state.apiUrl) {
+            try {
+              const eqRes = await postToSheet({ action: 'addRow', sheet: 'Equipos', data: nuevoEquipo });
+              if (eqRes && eqRes.ok && eqRes.data && eqRes.data.id_equipo) {
+                nuevoEquipo = { ...nuevoEquipo, ...eqRes.data };
+              }
+            } catch (e) {}
+          }
+          if (!nuevoEquipo.id_equipo) {
+            nuevoEquipo.id_equipo = 'E-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+          }
+          state.equipos.push(nuevoEquipo);
+          addedTeams += 1;
+        }
+
+        const existingKeys = new Set(
+          getTournamentPlayers().map(j =>
+            `${String(j.id_jugador || '').trim()}::${String(j.nombre_equipo || '').trim().toLowerCase()}::${String(j.nombre || '').trim().toLowerCase()}`
+          )
+        );
+        const existingUidTeam = new Set(
+          getTournamentPlayers()
+            .filter(j => j.id_jugador)
+            .map(j => `${String(j.id_jugador).trim()}::${String(j.nombre_equipo || '').trim().toLowerCase()}`)
+        );
+
+        const newPlayerRows = [];
+        for (const p of remotePlayers) {
+          const teamName = String(p.nombre_equipo || '').trim();
+          const playerName = String(p.nombre || '').trim();
+          const uid = String(p.jugador_id || '').trim();
+          if (!teamName || !playerName) continue;
+          const uidKey = `${uid}::${teamName.toLowerCase()}`;
+          const fullKey = `${uid}::${teamName.toLowerCase()}::${playerName.toLowerCase()}`;
+          if ((uid && existingUidTeam.has(uidKey)) || existingKeys.has(fullKey)) continue;
+          const teamObj = getTournamentTeams().find(e => String(e.nombre_equipo || '').trim().toLowerCase() === teamName.toLowerCase());
+          newPlayerRows.push({
+            id_jugador: uid,
+            id_equipo: teamObj ? teamObj.id_equipo : '',
+            nombre_equipo: teamName,
+            id_torneo: cfg.id_torneo,
+            nombre_torneo: cfg.nombre,
+            nombre: playerName,
+            numero: p.numero || ''
+          });
+        }
+
+        if (newPlayerRows.length) {
+          await insertPlayersList(newPlayerRows);
+        } else {
+          saveState();
+          renderAll();
+        }
+        showToast(`FECHIDIV: ${addedTeams} equipo(s) y ${newPlayerRows.length} jugador(es) importado(s).`);
+      } catch (err) {
+        console.warn('Error importando roster desde FECHIDIV:', err);
+        showToast(`Error importando desde FECHIDIV: ${err.message || err}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-wait');
+          btn.innerHTML = prevHtml || '<i class="fa-solid fa-users-line mr-1"></i> Importar Roster Aprobado desde FECHIDIV';
+        }
+      }
     }
 
     async function syncQuietly(showFeedback = false) {
